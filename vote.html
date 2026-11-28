@@ -30,6 +30,7 @@ body.host .host{display:flex}
 </head>
 <body>
 <div class="wrap">
+  <div class="host"><button id="prev" type="button">이전 문항</button><button id="next" type="button">다음 문항 (투표 초기화)</button></div>
   <div class="top"><div class="round">문항 <span id="r">1</span></div><div class="stat" id="stat">연결 중</div></div>
   <div class="opts">
     <button class="opt" id="a" type="button"><span class="k">A</span><span class="n" id="na">0</span><span class="p" id="pa">0%</span></button>
@@ -37,14 +38,15 @@ body.host .host{display:flex}
   </div>
   <div class="bar"><i id="fill"></i></div>
   <div class="msg" id="msg">A 또는 B를 누르세요. 다시 누르면 바꿀 수 있습니다</div>
-  <div class="host"><button id="prev" type="button">이전 문항</button><button id="next" type="button">다음 문항 (투표 초기화)</button></div>
 </div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 (function(){
   var BASE="asset-hz26-x7k2q9m4";
   var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
-  var isHost=location.hash==="#host"; if(isHost)document.body.className="host";
+  function chkHost(){var h=location.hash.toLowerCase().indexOf("host")>=0||location.search.toLowerCase().indexOf("host")>=0;try{if(sessionStorage.getItem("bv_host")==="1")h=true;}catch(e){}document.body.className=h?"host":"";}
+  chkHost();window.addEventListener("hashchange",chkHost);
+  var taps=0,tapT=0;document.querySelector(".round").addEventListener("click",function(){var n=Date.now();taps=(n-tapT<600)?taps+1:1;tapT=n;if(taps>=3){taps=0;var on=document.body.className!=="host";try{sessionStorage.setItem("bv_host",on?"1":"0");}catch(e){}document.body.className=on?"host":"";}});
   var cid; try{cid=localStorage.getItem("bv_cid");}catch(e){}
   if(!cid){cid="c"+Math.random().toString(36).slice(2,12);try{localStorage.setItem("bv_cid",cid);}catch(e){}}
   var round=1, votes={}, mine=null, client=null, bi=0;
