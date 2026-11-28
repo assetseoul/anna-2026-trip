@@ -29,8 +29,9 @@ body.host .opt .names{display:block}
 .msg{font-size:15px;color:#ccc;text-align:center;min-height:22px}
 .pending{display:none;font-size:17px;line-height:1.5;color:#ffb4a8;text-align:center;word-break:keep-all}
 body.host .pending{display:block}
-.host{display:none;gap:10px;justify-content:center;flex-wrap:wrap}
-.host button{font:inherit;font-size:16px;padding:12px 18px;border-radius:12px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
+div.host{display:none;gap:10px;justify-content:center;flex-wrap:wrap}
+body.host .me{display:none}
+div.host button{font:inherit;font-size:16px;padding:12px 18px;border-radius:12px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
 body.host .host{display:flex}
 .gate{position:absolute;inset:0;background:#111;display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
 .gate.on{display:flex}
@@ -39,12 +40,22 @@ body.host .host{display:flex}
 .gate input{font:inherit;font-size:22px;padding:14px;border-radius:12px;border:2px solid #555;background:#1c1c1c;color:#fff}
 .gate button{font:inherit;font-size:20px;font-weight:600;padding:14px;border-radius:12px;border:0;background:#fff;color:#111;cursor:pointer}
 .err{font-size:14px;color:#ff8a80;min-height:18px}
+.hostlabel{display:none;text-align:center;font-size:14px;font-weight:600;color:#111;background:#ffd54a;border-radius:8px;padding:6px}
+body.host .hostlabel{display:block}
+.outscr{position:absolute;inset:0;background:#7a1212;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:4;text-align:center;padding:24px}
+.outscr.on{display:flex}
+.outscr b{font-size:72px;font-weight:700}
+.outscr span{font-size:18px;color:#ffd9d9}
+.outlist{display:none;font-size:15px;line-height:1.5;color:#999;text-align:center;word-break:keep-all}
+body.host .outlist{display:block}
 </style>
 </head>
 <body>
 <div class="gate" id="gate"><form id="gform"><label for="nm">이름을 입력하세요</label><input id="nm" type="text" maxlength="12" autocomplete="off" placeholder="예: 준호"><div class="err" id="gerr"></div><button type="submit">입장</button></form></div>
+<div class="outscr" id="outscr"><b>탈락</b><span>수고하셨습니다. 스크린으로 결과를 지켜봐 주세요</span></div>
 <div class="wrap">
-  <div class="host"><button id="prev" type="button">이전 문항</button><button id="next" type="button">다음 문항 (투표 초기화)</button><button id="newgame" type="button">명단 초기화</button></div>
+  <div class="hostlabel">진행자 화면</div>
+  <div class="host"><button id="prev" type="button">이전 문항</button><button id="cut" type="button">확정하고 다음 문항 (소수 탈락)</button><button id="next" type="button">탈락 없이 다음 문항</button><button id="newgame" type="button">명단 초기화</button></div>
   <div class="top"><div class="round">문항 <span id="r">1</span></div><div class="stat"><span id="stat">연결 중</span><div class="me"><span id="myname"></span><button id="rename" type="button">이름 변경</button></div></div></div>
   <div class="opts">
     <button class="opt" id="a" type="button"><span class="k">A</span><span class="n" id="na">0</span><span class="p" id="pa">0%</span><span class="names" id="la"></span></button>
@@ -53,6 +64,7 @@ body.host .host{display:flex}
   <div class="bar"><i id="fill"></i></div>
   <div class="msg" id="msg"></div>
   <div class="pending" id="pending"></div>
+  <div class="outlist" id="outlist"></div>
 </div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
@@ -65,14 +77,16 @@ body.host .host{display:flex}
   function chkHost(){var h=location.hash.toLowerCase().indexOf("host")>=0||location.search.toLowerCase().indexOf("host")>=0;try{if(sessionStorage.getItem("bv_host")==="1")h=true;}catch(e){}document.body.className=h?"host":"";render();}
   var cid=ls("bv_cid"); if(!cid){cid="c"+Math.random().toString(36).slice(2,12);ls("bv_cid",cid);}
   var name=(ls("bv_name")||"").trim();
-  var round=1, epoch=1, votes={}, people={}, mine=null, client=null, bi=0;
+  var round=1, epoch=1, votes={}, people={}, out={}, mine=null, client=null, bi=0, lastA=[], lastB=[], lastPend=[];
   function clean(s){return String(s==null?"":s).replace(/[\u0000-\u001f]/g,"").trim().slice(0,12);}
   function render(){
     if(!$("r"))return;
-    var a=[],b=[],voted={};
-    for(var k in votes){var v=votes[k];if(v&&v.r===round&&v.e===epoch){voted[k]=1;(v.c==="A"?a:b).push(v.n||"이름 없음");}}
-    var pend=[];for(var p in people){if(people[p].e===epoch&&!voted[p])pend.push(people[p].n);}
-    a.sort();b.sort();pend.sort();
+    var a=[],b=[],voted={};lastA=[];lastB=[];lastPend=[];
+    for(var k in votes){var v=votes[k];if(v&&v.r===round&&v.e===epoch&&!out[k]){voted[k]=1;(v.c==="A"?a:b).push(v.n||"이름 없음");(v.c==="A"?lastA:lastB).push(k);}}
+    var pend=[],outs=[];for(var p in people){if(people[p].e!==epoch)continue;if(out[p]){outs.push(people[p].n);continue;}if(!voted[p]){pend.push(people[p].n);lastPend.push(p);}}
+    a.sort();b.sort();pend.sort();outs.sort();
+    $("outscr").className="outscr"+((out[cid]&&!isHost())?" on":"");
+    $("outlist").textContent=outs.length?("탈락 "+outs.length+"명: "+outs.join(", ")):"";
     var t=a.length+b.length;
     $("r").textContent=String(round);
     $("na").textContent=String(a.length);$("nb").textContent=String(b.length);
@@ -81,13 +95,14 @@ body.host .host{display:flex}
     $("fill").style.width=(t?a.length*100/t:50)+"%";
     $("a").className="opt"+(mine==="A"?" mine":"")+(a.length>b.length?" win":"");
     $("b").className="opt"+(mine==="B"?" mine":"")+(b.length>a.length?" win":"");
-    $("msg").textContent=(mine?("내 선택: "+mine):"A 또는 B를 누르세요")+" / 투표 "+t+"명, 접속 "+(t+pend.length)+"명";
+    $("msg").textContent=(mine?("내 선택: "+mine):"A 또는 B를 누르세요")+" / 투표 "+t+"명, 생존 "+(t+pend.length)+"명";
     $("pending").textContent=pend.length?("미투표 "+pend.length+"명: "+pend.join(", ")):"전원 투표 완료";
     $("myname").textContent=name||"";
   }
   function pub(topic,obj){if(client&&client.connected){client.publish(topic,JSON.stringify(obj),{retain:true,qos:1});return true;}return false;}
   function announce(){if(name&&!isHost())pub(BASE+"/p/"+cid,{n:name,e:epoch});}
   function vote(c){
+    if(out[cid])return;
     if(!name){openGate();return;}
     mine=c;votes[cid]={r:round,e:epoch,c:c,n:name};render();
     if(!pub(BASE+"/v/"+cid,{r:round,e:epoch,c:c,n:name}))$("stat").textContent="연결 안 됨, 다시 눌러 주세요";
@@ -104,9 +119,16 @@ body.host .host{display:flex}
   $("rename").addEventListener("click",openGate);
   $("a").addEventListener("click",function(){vote("A");});
   $("b").addEventListener("click",function(){vote("B");});
-  $("next").addEventListener("click",function(){pub(BASE+"/state",{r:round+1,e:epoch});});
-  $("prev").addEventListener("click",function(){pub(BASE+"/state",{r:Math.max(1,round-1),e:epoch});});
-  var ngT=0;$("newgame").addEventListener("click",function(){var n=Date.now();if(n-ngT<3000){ngT=0;$("newgame").textContent="명단 초기화";pub(BASE+"/state",{r:1,e:epoch+1});}else{ngT=n;$("newgame").textContent="한 번 더 누르면 초기화";setTimeout(function(){$("newgame").textContent="명단 초기화";},3000);}});
+  function outArr(extra){var o=[];for(var k in out)o.push(k);if(extra)for(var i=0;i<extra.length;i++)if(!out[extra[i]])o.push(extra[i]);return o;}
+  $("next").addEventListener("click",function(){pub(BASE+"/state",{r:round+1,e:epoch,out:outArr()});});
+  $("prev").addEventListener("click",function(){pub(BASE+"/state",{r:Math.max(1,round-1),e:epoch,out:outArr()});});
+  $("cut").addEventListener("click",function(){
+    var na=lastA.length,nb=lastB.length,btn=$("cut");
+    if(na===nb){btn.textContent=(na===0?"투표가 없습니다":"동점입니다, 탈락 없음");setTimeout(function(){btn.textContent="확정하고 다음 문항 (소수 탈락)";},2500);return;}
+    var losers=(na<nb?lastA:lastB).concat(lastPend);
+    pub(BASE+"/state",{r:round+1,e:epoch,out:outArr(losers)});
+  });
+  var ngT=0;$("newgame").addEventListener("click",function(){var n=Date.now();if(n-ngT<3000){ngT=0;$("newgame").textContent="명단 초기화";pub(BASE+"/state",{r:1,e:epoch+1,out:[]});}else{ngT=n;$("newgame").textContent="한 번 더 누르면 초기화";setTimeout(function(){$("newgame").textContent="명단 초기화";},3000);}});
   var taps=0,tapT=0;document.querySelector(".round").addEventListener("click",function(){var n=Date.now();taps=(n-tapT<600)?taps+1:1;tapT=n;if(taps>=3){taps=0;var on=!isHost();try{sessionStorage.setItem("bv_host",on?"1":"0");}catch(e){}document.body.className=on?"host":"";render();}});
   window.addEventListener("hashchange",chkHost);
   function connect(){
@@ -123,6 +145,7 @@ body.host .host{display:flex}
       if(topic===BASE+"/state"){
         var n=parseInt(d.r,10),e=parseInt(d.e,10)||1;if(!(n>=1&&n<1000))return;
         var eChanged=e!==epoch;
+        out={};if(d.out&&d.out.length){for(var oi=0;oi<d.out.length&&oi<300;oi++){if(typeof d.out[oi]==="string")out[d.out[oi]]=1;}}
         if(n!==round||eChanged){round=n;epoch=e;var mv=votes[cid];mine=(mv&&mv.r===round&&mv.e===epoch)?mv.c:null;}
         if(eChanged)announce();
         render();return;
@@ -141,6 +164,7 @@ body.host .host{display:flex}
     });
     setTimeout(function(){if(!ok){try{c.end(true);}catch(e){}bi++;$("stat").textContent="다른 서버로 연결 중";connect();}},7000);
   }
+  if(location.search.indexOf("demo")>=0){var dn=["참석자1","참석자2","참석자3","참석자4","참석자5","참석자6","참석자7","참석자8"];for(var di=0;di<dn.length;di++){people["d"+di]={n:dn[di],e:1};if(di<6)votes["d"+di]={r:1,e:1,c:di<4?"A":"B",n:dn[di]};}if(location.search.indexOf("demoout")>=0){out[cid]=1;}name=name||"참석자9";}
   chkHost();
   if(!name&&!isHost())openGate();
   connect();
