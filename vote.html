@@ -7,101 +7,143 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#111;color:#fff;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-.wrap{min-height:100%;display:flex;flex-direction:column;padding:16px;gap:14px;max-width:1100px;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:baseline}
+.wrap{min-height:100%;display:flex;flex-direction:column;padding:16px;gap:12px;max-width:1200px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .round{font-size:22px;font-weight:600}
-.stat{font-size:13px;color:#aaa}
-.opts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:50vh}
-.opt{border:3px solid #333;border-radius:20px;background:#1c1c1c;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;padding:12px}
+.stat{font-size:13px;color:#aaa;text-align:right}
+.me{font-size:14px;color:#ccc}
+.me button{font:inherit;font-size:13px;color:#9cc2ff;background:none;border:0;padding:0 0 0 8px;cursor:pointer;text-decoration:underline}
+.opts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:44vh}
+.opt{border:3px solid #333;border-radius:20px;background:#1c1c1c;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:12px}
 .opt .k{font-size:54px;font-weight:700;line-height:1}
 .opt .n{font-size:72px;font-weight:700;line-height:1}
 .opt .p{font-size:16px;color:#aaa}
+.opt .names{display:none;font-size:20px;line-height:1.5;color:#ddd;text-align:center;word-break:keep-all}
+body.host .opt .names{display:block}
 .opt.mine{border-color:#fff;background:#2a2a2a}
 .opt.win .n{color:#ffd54a}
+#a{box-shadow:inset 0 -6px 0 #3b82f6}
+#b{box-shadow:inset 0 -6px 0 #e5484d}
 .bar{height:14px;border-radius:7px;background:#e5484d;overflow:hidden}
 .bar i{display:block;height:100%;background:#3b82f6;width:50%;transition:width .25s}
 .msg{font-size:15px;color:#ccc;text-align:center;min-height:22px}
-.host{display:none;gap:10px;justify-content:center}
+.pending{display:none;font-size:17px;line-height:1.5;color:#ffb4a8;text-align:center;word-break:keep-all}
+body.host .pending{display:block}
+.host{display:none;gap:10px;justify-content:center;flex-wrap:wrap}
 .host button{font:inherit;font-size:16px;padding:12px 18px;border-radius:12px;border:1px solid #555;background:#222;color:#fff;cursor:pointer}
 body.host .host{display:flex}
-#a{box-shadow:inset 0 -6px 0 #3b82f6}
-#b{box-shadow:inset 0 -6px 0 #e5484d}
+.gate{position:absolute;inset:0;background:#111;display:none;align-items:center;justify-content:center;padding:24px;z-index:5}
+.gate.on{display:flex}
+.gate form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+.gate label{font-size:20px;font-weight:600}
+.gate input{font:inherit;font-size:22px;padding:14px;border-radius:12px;border:2px solid #555;background:#1c1c1c;color:#fff}
+.gate button{font:inherit;font-size:20px;font-weight:600;padding:14px;border-radius:12px;border:0;background:#fff;color:#111;cursor:pointer}
+.err{font-size:14px;color:#ff8a80;min-height:18px}
 </style>
 </head>
 <body>
+<div class="gate" id="gate"><form id="gform"><label for="nm">이름을 입력하세요</label><input id="nm" type="text" maxlength="12" autocomplete="off" placeholder="예: 준호"><div class="err" id="gerr"></div><button type="submit">입장</button></form></div>
 <div class="wrap">
-  <div class="host"><button id="prev" type="button">이전 문항</button><button id="next" type="button">다음 문항 (투표 초기화)</button></div>
-  <div class="top"><div class="round">문항 <span id="r">1</span></div><div class="stat" id="stat">연결 중</div></div>
+  <div class="host"><button id="prev" type="button">이전 문항</button><button id="next" type="button">다음 문항 (투표 초기화)</button><button id="newgame" type="button">명단 초기화</button></div>
+  <div class="top"><div class="round">문항 <span id="r">1</span></div><div class="stat"><span id="stat">연결 중</span><div class="me"><span id="myname"></span><button id="rename" type="button">이름 변경</button></div></div></div>
   <div class="opts">
-    <button class="opt" id="a" type="button"><span class="k">A</span><span class="n" id="na">0</span><span class="p" id="pa">0%</span></button>
-    <button class="opt" id="b" type="button"><span class="k">B</span><span class="n" id="nb">0</span><span class="p" id="pb">0%</span></button>
+    <button class="opt" id="a" type="button"><span class="k">A</span><span class="n" id="na">0</span><span class="p" id="pa">0%</span><span class="names" id="la"></span></button>
+    <button class="opt" id="b" type="button"><span class="k">B</span><span class="n" id="nb">0</span><span class="p" id="pb">0%</span><span class="names" id="lb"></span></button>
   </div>
   <div class="bar"><i id="fill"></i></div>
-  <div class="msg" id="msg">A 또는 B를 누르세요. 다시 누르면 바꿀 수 있습니다</div>
+  <div class="msg" id="msg"></div>
+  <div class="pending" id="pending"></div>
 </div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 (function(){
   var BASE="asset-hz26-x7k2q9m4";
   var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
-  function chkHost(){var h=location.hash.toLowerCase().indexOf("host")>=0||location.search.toLowerCase().indexOf("host")>=0;try{if(sessionStorage.getItem("bv_host")==="1")h=true;}catch(e){}document.body.className=h?"host":"";}
-  chkHost();window.addEventListener("hashchange",chkHost);
-  var taps=0,tapT=0;document.querySelector(".round").addEventListener("click",function(){var n=Date.now();taps=(n-tapT<600)?taps+1:1;tapT=n;if(taps>=3){taps=0;var on=document.body.className!=="host";try{sessionStorage.setItem("bv_host",on?"1":"0");}catch(e){}document.body.className=on?"host":"";}});
-  var cid; try{cid=localStorage.getItem("bv_cid");}catch(e){}
-  if(!cid){cid="c"+Math.random().toString(36).slice(2,12);try{localStorage.setItem("bv_cid",cid);}catch(e){}}
-  var round=1, votes={}, mine=null, client=null, bi=0;
   var $=function(id){return document.getElementById(id);};
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+  function isHost(){return document.body.className==="host";}
+  function chkHost(){var h=location.hash.toLowerCase().indexOf("host")>=0||location.search.toLowerCase().indexOf("host")>=0;try{if(sessionStorage.getItem("bv_host")==="1")h=true;}catch(e){}document.body.className=h?"host":"";render();}
+  var cid=ls("bv_cid"); if(!cid){cid="c"+Math.random().toString(36).slice(2,12);ls("bv_cid",cid);}
+  var name=(ls("bv_name")||"").trim();
+  var round=1, epoch=1, votes={}, people={}, mine=null, client=null, bi=0;
+  function clean(s){return String(s==null?"":s).replace(/[\u0000-\u001f]/g,"").trim().slice(0,12);}
   function render(){
-    var a=0,b=0;
-    for(var k in votes){var v=votes[k];if(v&&v.r===round){if(v.c==="A")a++;else if(v.c==="B")b++;}}
-    var t=a+b;
+    if(!$("r"))return;
+    var a=[],b=[],voted={};
+    for(var k in votes){var v=votes[k];if(v&&v.r===round&&v.e===epoch){voted[k]=1;(v.c==="A"?a:b).push(v.n||"이름 없음");}}
+    var pend=[];for(var p in people){if(people[p].e===epoch&&!voted[p])pend.push(people[p].n);}
+    a.sort();b.sort();pend.sort();
+    var t=a.length+b.length;
     $("r").textContent=String(round);
-    $("na").textContent=String(a);$("nb").textContent=String(b);
-    $("pa").textContent=(t?Math.round(a*100/t):0)+"%";$("pb").textContent=(t?Math.round(b*100/t):0)+"%";
-    $("fill").style.width=(t?a*100/t:50)+"%";
-    $("a").className="opt"+(mine==="A"?" mine":"")+(a>b?" win":"");
-    $("b").className="opt"+(mine==="B"?" mine":"")+(b>a?" win":"");
-    $("msg").textContent=mine?("내 선택: "+mine+" / 참여 "+t+"명"):("A 또는 B를 누르세요 / 참여 "+t+"명");
+    $("na").textContent=String(a.length);$("nb").textContent=String(b.length);
+    $("pa").textContent=(t?Math.round(a.length*100/t):0)+"%";$("pb").textContent=(t?Math.round(b.length*100/t):0)+"%";
+    $("la").textContent=a.join(", ");$("lb").textContent=b.join(", ");
+    $("fill").style.width=(t?a.length*100/t:50)+"%";
+    $("a").className="opt"+(mine==="A"?" mine":"")+(a.length>b.length?" win":"");
+    $("b").className="opt"+(mine==="B"?" mine":"")+(b.length>a.length?" win":"");
+    $("msg").textContent=(mine?("내 선택: "+mine):"A 또는 B를 누르세요")+" / 투표 "+t+"명, 접속 "+(t+pend.length)+"명";
+    $("pending").textContent=pend.length?("미투표 "+pend.length+"명: "+pend.join(", ")):"전원 투표 완료";
+    $("myname").textContent=name||"";
   }
+  function pub(topic,obj){if(client&&client.connected){client.publish(topic,JSON.stringify(obj),{retain:true,qos:1});return true;}return false;}
+  function announce(){if(name&&!isHost())pub(BASE+"/p/"+cid,{n:name,e:epoch});}
   function vote(c){
-    mine=c;votes[cid]={r:round,c:c};render();
-    if(client&&client.connected)client.publish(BASE+"/v/"+cid,JSON.stringify({r:round,c:c}),{retain:true,qos:1});
-    else $("stat").textContent="연결 안 됨, 다시 눌러 주세요";
+    if(!name){openGate();return;}
+    mine=c;votes[cid]={r:round,e:epoch,c:c,n:name};render();
+    if(!pub(BASE+"/v/"+cid,{r:round,e:epoch,c:c,n:name}))$("stat").textContent="연결 안 됨, 다시 눌러 주세요";
   }
-  function setRound(n){
-    if(n<1)n=1;
-    if(client&&client.connected)client.publish(BASE+"/state",JSON.stringify({r:n}),{retain:true,qos:1});
-  }
+  function openGate(){$("nm").value=name;$("gerr").textContent="";$("gate").className="gate on";try{$("nm").focus();}catch(e){}}
+  $("gform").addEventListener("submit",function(e){
+    e.preventDefault();var v=clean($("nm").value);
+    if(!v){$("gerr").textContent="이름을 입력해 주세요";return;}
+    name=v;ls("bv_name",name);$("gate").className="gate";announce();
+    if(mine)pub(BASE+"/v/"+cid,{r:round,e:epoch,c:mine,n:name});
+    render();
+  });
+  $("nm").addEventListener("input",function(){$("gerr").textContent="";});
+  $("rename").addEventListener("click",openGate);
   $("a").addEventListener("click",function(){vote("A");});
   $("b").addEventListener("click",function(){vote("B");});
-  $("next").addEventListener("click",function(){setRound(round+1);});
-  $("prev").addEventListener("click",function(){setRound(round-1);});
+  $("next").addEventListener("click",function(){pub(BASE+"/state",{r:round+1,e:epoch});});
+  $("prev").addEventListener("click",function(){pub(BASE+"/state",{r:Math.max(1,round-1),e:epoch});});
+  var ngT=0;$("newgame").addEventListener("click",function(){var n=Date.now();if(n-ngT<3000){ngT=0;$("newgame").textContent="명단 초기화";pub(BASE+"/state",{r:1,e:epoch+1});}else{ngT=n;$("newgame").textContent="한 번 더 누르면 초기화";setTimeout(function(){$("newgame").textContent="명단 초기화";},3000);}});
+  var taps=0,tapT=0;document.querySelector(".round").addEventListener("click",function(){var n=Date.now();taps=(n-tapT<600)?taps+1:1;tapT=n;if(taps>=3){taps=0;var on=!isHost();try{sessionStorage.setItem("bv_host",on?"1":"0");}catch(e){}document.body.className=on?"host":"";render();}});
+  window.addEventListener("hashchange",chkHost);
   function connect(){
     if(typeof mqtt==="undefined"){$("stat").textContent="라이브러리 로드 실패, 새로고침";return;}
     var url=BROKERS[bi%BROKERS.length];
     var c=mqtt.connect(url,{clientId:cid+"-"+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:6000,reconnectPeriod:2000,keepalive:30});
     client=c;var ok=false;
-    c.on("connect",function(){ok=true;$("stat").textContent="연결됨";c.subscribe([BASE+"/state",BASE+"/v/+"],{qos:1});});
+    c.on("connect",function(){ok=true;$("stat").textContent="연결됨";c.subscribe([BASE+"/state",BASE+"/v/+",BASE+"/p/+"],{qos:1});setTimeout(announce,800);});
     c.on("reconnect",function(){$("stat").textContent="재연결 중";});
     c.on("offline",function(){$("stat").textContent="연결 끊김";});
     c.on("message",function(topic,payload){
       var d;try{d=JSON.parse(payload.toString());}catch(e){return;}
       if(!d||typeof d!=="object")return;
       if(topic===BASE+"/state"){
-        var n=parseInt(d.r,10);if(!(n>=1&&n<1000))return;
-        if(n!==round){round=n;var mv=votes[cid];mine=(mv&&mv.r===round)?mv.c:null;}
+        var n=parseInt(d.r,10),e=parseInt(d.e,10)||1;if(!(n>=1&&n<1000))return;
+        var eChanged=e!==epoch;
+        if(n!==round||eChanged){round=n;epoch=e;var mv=votes[cid];mine=(mv&&mv.r===round&&mv.e===epoch)?mv.c:null;}
+        if(eChanged)announce();
         render();return;
       }
-      var id=topic.slice((BASE+"/v/").length);
+      var pre=topic.indexOf(BASE+"/p/")===0?"p":(topic.indexOf(BASE+"/v/")===0?"v":"");
+      if(!pre)return;
+      var id=topic.slice((BASE+"/"+pre+"/").length);if(!id)return;
+      var nm=clean(d.n)||"이름 없음",ep=parseInt(d.e,10)||1;
+      if(pre==="p"){people[id]={n:nm,e:ep};render();return;}
       var r=parseInt(d.r,10);var ch=d.c==="A"?"A":(d.c==="B"?"B":null);
-      if(!id||!ch||!(r>=1))return;
-      votes[id]={r:r,c:ch};
-      if(id===cid&&r===round)mine=ch;
+      if(!ch||!(r>=1))return;
+      votes[id]={r:r,e:ep,c:ch,n:nm};
+      if(!people[id]||people[id].e!==ep)people[id]={n:nm,e:ep};
+      if(id===cid&&r===round&&ep===epoch)mine=ch;
       render();
     });
     setTimeout(function(){if(!ok){try{c.end(true);}catch(e){}bi++;$("stat").textContent="다른 서버로 연결 중";connect();}},7000);
   }
-  render();connect();
+  chkHost();
+  if(!name&&!isHost())openGate();
+  connect();
 })();
 </script>
 </body>
