@@ -55,6 +55,9 @@ summary::-webkit-details-marker{display:none}
 html{-webkit-text-size-adjust:100%}
 a{color:inherit}
 .hidden{display:none!important}
+.li{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;vertical-align:-2px;margin-right:4px}
+.ln{display:inline-flex;align-items:center}
+.mute{color:var(--mute)}
 
 /* top bar — 큰 날짜 + 두 도시 시각 (Today 레퍼런스) */
 #top{padding:max(14px,env(safe-area-inset-top)) 18px 0}
@@ -66,6 +69,13 @@ a{color:inherit}
 #sync button svg{width:14px;height:14px}
 #sync.busy button svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.hero-row1{height:40px}
+#sync{gap:8px;height:40px}
+#sync button{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;position:relative}
+.stxt{font-size:11px;font-weight:800;padding:5px 11px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.stxt.warn{background:var(--amber);color:#fff}.stxt.bad{background:var(--red);color:#fff}
+.sdot{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--bg);background:#2FBF71}
+.sdot.warn{background:var(--amber)}.sdot.bad{background:var(--red)}.sdot.off{display:none}
 .hero-row2{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;height:164px;padding-top:6px}
 .big-date{display:flex;flex-direction:column;min-width:0}
 .bd-wk{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:8px}
@@ -125,8 +135,22 @@ h2.sec{font-size:12px;letter-spacing:.08em;color:var(--mute);text-transform:uppe
 .mc-right{display:flex;align-items:center;gap:6px}
 .av{width:26px;height:26px;border-radius:50%;background:var(--cbg,var(--soft));color:var(--cink,var(--ink));font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0}
 .mcard.next .av{background:rgba(255,255,255,.6);color:#161616}
-.mc-title{font-size:19px;font-weight:800;line-height:1.2;margin-top:2px;letter-spacing:-.01em}
-.mc-sub{font-size:13px;color:var(--mute);margin-top:1px}
+.mc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+.mc-title{font-size:19px;font-weight:800;line-height:1.2;letter-spacing:-.01em;min-width:0;word-break:break-word}
+.mc-sub{font-size:13px;color:var(--mute);margin-top:3px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;min-height:18px}
+.mc-go{flex:0 0 auto;display:inline-flex;align-items:center;gap:1px;height:34px;padding:0 10px 0 11px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.mc-go .li{margin:0;width:16px;height:16px}
+.mc-go .chev{width:14px;height:14px;transition:transform .2s;opacity:.7}
+.mcard.open .mc-go{background:var(--ink);color:var(--bg)}
+.mcard.open .mc-go .chev{transform:rotate(180deg)}
+.mcard.next .mc-go{background:rgba(255,255,255,.6);color:#161616}
+.mcard.next.open .mc-go{background:#161616;color:#fff}
+.mc-acts{display:none!important}
+.mcard.open .mc-acts{display:flex!important;animation:fadein .18s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.rec-ic{display:inline-flex;color:var(--teal)}
+.rec-ic .li{margin:0;width:17px;height:17px}
+.mcard.next .rec-ic{color:var(--cink)}
 .badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px;color:#fff;white-space:nowrap}
 .b-ok{background:var(--teal)}.b-wait{background:var(--amber)}.b-done{background:var(--ink);color:var(--bg)}.b-cancel{background:#999;text-decoration:line-through}
 .ag{font-weight:800;font-size:16px}
@@ -329,7 +353,7 @@ body:not([data-tab="schedule"]) .hero-row1{margin-bottom:6px}
   <header id="top">
     <section class="hero">
       <div class="hero-row1"><span class="city-h" id="cityHead"></span>
-        <div id="sync"><span id="syncTxt"></span><span class="pill hidden" id="pendPill"></span><button id="syncBtn" onclick="syncNow(true)" aria-label="지금 동기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.3M4 5v3.5h3.5"/><path d="M4 13a8 8 0 0 0 14.5 4.3M20 19v-3.5h-3.5"/></svg><span>동기화</span></button></div></div>
+        <div id="sync"><span id="syncTxt" class="stxt hidden"></span><button id="syncBtn" onclick="syncNow(true)" aria-label="지금 동기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.3M4 5v3.5h3.5"/><path d="M4 13a8 8 0 0 0 14.5 4.3M20 19v-3.5h-3.5"/></svg><i class="sdot off" id="sdot"></i></button></div></div>
       <div class="hero-row2"><div class="big-date" id="bigDate"></div><div class="clocks" id="clocks"></div></div>
     </section>
     <nav id="nav"></nav>
@@ -425,6 +449,25 @@ const EMERGENCY=[
   {n:"주몽골 대한민국 대사관",v:"(번호 확인 후 입력)"},
 ];
 
+/* 선 아이콘: 이모지 대신 쓴다. 기기마다 모양이 달라지지 않고 색을 글자에 맞출 수 있다. */
+const LI={
+  users:'<svg class="li" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.4a3 3 0 0 1 0 5.7M18 14c1.8.7 3 2.4 3 5"/></svg>',
+  gift:'<svg class="li" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="4.5" rx="1"/><path d="M5 13.5V20h14v-6.5M12 9v11"/><path d="M12 9C9.5 9 8 8 8 6.6S9.6 4.6 12 9c2.4-4.4 4-3.4 4-2.4S14.5 9 12 9z"/></svg>',
+  clock:'<svg class="li" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  pin:'<svg class="li" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.3-6.5-11a6.5 6.5 0 0 1 13 0c0 4.7-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+  train:'<svg class="li" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 11h14M8.5 20l2-3.5M15.5 20l-2-3.5"/></svg>',
+  plane:'<svg class="li" viewBox="0 0 24 24"><path d="M21 4L3 11l7 3 3 7z"/><path d="M10 14l5-5"/></svg>',
+  hotel:'<svg class="li" viewBox="0 0 24 24"><path d="M3.5 19V6M3.5 15h17v4M3.5 15v-4h7a3 3 0 0 1 3 4"/><circle cx="7" cy="9" r="1.6"/></svg>',
+  camera:'<svg class="li" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  note:'<svg class="li" viewBox="0 0 24 24"><path d="M6 3.5h9l3 3v14H6z"/><path d="M9 11h6M9 15h6"/></svg>',
+  nav:'<svg class="li" viewBox="0 0 24 24"><path d="M12 3.2l8.8 8.8-8.8 8.8L3.2 12z"/><path d="M9.2 14v-2.4a1 1 0 0 1 1-1h4.3M13 8.9l1.9 1.7-1.9 1.7"/></svg>',
+  chev:'<svg class="li chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  warn:'<svg class="li" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.4"/></svg>'
+};
+function toggleCard(id){
+  const el=document.querySelector(`.mcard[data-id="${id}"]`);if(!el)return;
+  const on=!el.classList.contains("open");el.classList.toggle("open",on);S.cardOpen[id]=on;
+}
 const APP_VERSION="2026-11-12 · 좌표 r3";
 /* ============================================================
    상태 · 저장소
@@ -449,6 +492,7 @@ let S={
   code:LS.get("code",""),
   flights:LS.get("flights",[]),
   srv:LS.get("srv",null),
+  cardOpen:{},syncErr:false,
   date:null, meeting:null, tab:"schedule",
 };
 const $=s=>document.querySelector(s);
@@ -513,18 +557,29 @@ async function syncNow(manual){
       const ids=new Set(mine.map(r=>r.id));
       S.receipts=[...mine,...d.receipts.filter(r=>!ids.has(r.id))];LS.set("receipts",S.receipts);
     }
-    S.lastSync=Date.now();LS.set("lastSync",S.lastSync);
+    S.lastSync=Date.now();LS.set("lastSync",S.lastSync);S.syncErr=false;
     if(manual)toast("동기화 완료");
     render();
   }catch(e){
+    if(String(e.message)!=="forbidden")S.syncErr=true;
     if(String(e.message)==="forbidden"){S.code="";LS.set("code","");$("#pin").classList.remove("hidden");toast("접속 코드가 맞지 않습니다")}
     else if(manual)toast("연결 실패 — 로밍/네트워크 확인 후 다시 시도")}
   finally{syncNow.busy=false;$("#sync").classList.remove("busy");renderSync()}
 }
 function renderSync(){
-  const t=S.lastSync?`마지막 동기화 ${new Date(S.lastSync).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})}`:(CONFIG.API_URL?"아직 동기화 안 됨":"데모 모드 · 이 기기에만 저장");
-  $("#syncTxt").textContent=t;
-  const p=$("#pendPill");p.classList.toggle("hidden",!S.queue.length);p.textContent=`전송 대기 ${S.queue.length}건`;
+  // 평소에는 작은 점 하나만 보여 주고, 문제가 있을 때만 글자로 알려 준다.
+  const demo=!CONFIG.API_URL,q=S.queue.length;
+  let st="ok",txt="";
+  if(demo)st="off";
+  else if(S.syncErr){st="bad";txt="연결 안 됨"}
+  else if(q){st="warn";txt=`전송 대기 ${q}건`}
+  else if(!S.lastSync){st="warn";txt="동기화 전"}
+  else if(Date.now()-S.lastSync>3600e3){st="warn";txt="오래전 동기화"}
+  const dot=$("#sdot"),t=$("#syncTxt");
+  dot.className="sdot "+(st==="ok"?"":st);
+  t.textContent=txt;t.className="stxt "+(st==="bad"?"bad":"warn")+(txt?"":" hidden");
+  $("#syncBtn").title=S.lastSync?`마지막 동기화 ${new Date(S.lastSync).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})}`:"지금 동기화";
+
 }
 async function refreshFx(){
   try{
@@ -721,7 +776,7 @@ function actionButtons(m,extra){
   const ll=pl.hasLL?`${pl.lat},${pl.lng}`:"";
   const q=encodeURIComponent(pl.query);   // 주소(또는 호텔 이름)만 보낸다. 에이전시 이름은 섞지 않는다.
   const ib=(icon,label,attrs,tag)=>`<${tag||"button"} class="ib" ${attrs}>${icoTile(icon)}<em>${label}</em></${tag||"button"}>`;
-  const off=(icon,label)=>`<span class="ib off" title="시트에 주소가 없어요">${icoTile(icon)}<em>${label}</em></span>`;
+  const off=()=>"";   // 주소가 없을 때 흐린 아이콘을 늘어놓지 않는다
   let dock="";
   if(c.country==="CN"){
     const apple=ll?`https://maps.apple.com/?daddr=${ll}&dirflg=d`:`https://maps.apple.com/?q=${q}`;
@@ -739,6 +794,8 @@ function actionButtons(m,extra){
     dock+=ib("ubcab","UBCab",`onclick="ubcab('${m.id}')"`);
     if(m.wechat)dock+=ib("chat","메신저",`onclick="messenger('${m.id}')"`);
   }
+  const hasMap=/class="ib[^"]*" href=|openAmap/.test(dock);
+  if(!hasMap)dock=`<span class="mute" style="font-size:12px;align-self:center">지도에 쓸 주소가 아직 없어요</span>`+dock;
   let b=`<div class="dock">${dock}</div>`;
   if(m.phone){
     b+=`<a class="act only-mob" href="tel:${esc(m.phone.replace(/[^\d+]/g,""))}">전화</a>`;
@@ -762,12 +819,12 @@ function gapLine(m,nx){
   const moved=A&&B&&A!==B;
   const where=moved?`${esc(cc(nx).ride)}로 이동`:(A&&B?"같은 장소":(m.placeType==="호텔"&&nx.placeType==="호텔"?"같은 호텔":"장소 확인 필요"));
   const txt=where+(gap!=null?` · 사이 간격 ${gap}분`:"");
-  return `<div class="travel"${gap!=null&&gap<0?' style="color:var(--red)"':""}>${txt}${gap!=null&&gap<0?" ⚠ 시간 겹침":""}</div>`;
+  return `<div class="travel"${gap!=null&&gap<0?' style="color:var(--red)"':""}>${txt}${gap!=null&&gap<0?` <span class="ln">${LI.warn}시간 겹침</span>`:""}</div>`;
 }
 function placeLabel(m){
   const pl=placeOf(m);
   if(!pl.isHotel)return m.placeType;
-  return pl.hotelName||"호텔 (이름 미정)";
+  return pl.hotelName||"호텔";
 }
 function typeKey(m){return /오픈콜/.test(m.agency||"")?"open":(/마더/.test(m.type||"")?"mother":"model")}
 const TYPE_LABEL={mother:"마더 + 모델",model:"모델",open:"호텔 오픈콜"};
@@ -789,26 +846,25 @@ function renderDay(){
     items.forEach((m,i)=>{
       const t=mins(m.time);
       if(m.kind==="transit"){
-        h+=`<div class="item"><div class="mcard transit"><div class="mc-time"><b>${esc(m.time||"")}</b></div><i class="mc-bar"></i><div><div class="mc-title" style="font-size:16px">🚆 ${esc((m.type||"이동").replace(/[()]/g," ").trim())}</div><div class="mc-sub">도착 · ${esc(cityOf(m).zh)} · ${esc(m.note||"승차권·시각은 시트의 FLIGHT & TRAIN 확인")}</div></div></div></div>`;return;
+        h+=`<div class="item"><div class="mcard transit"><div class="mc-time"><b>${esc(m.time||"")}</b></div><i class="mc-bar"></i><div><div class="mc-title" style="font-size:16px">${LI.train}${esc((m.type||"이동").replace(/[()]/g," ").trim())}</div><div class="mc-sub">도착 · ${esc(cityOf(m).zh)} · ${esc(m.note||"승차권·시각은 시트의 FLIGHT & TRAIN 확인")}</div></div></div></div>`;return;
       }
       if(!nowPlaced&&t!=null&&t>nowM){
         const diff=t-nowM,hh=Math.floor(diff/60),mm=diff%60;
         h+=`<div class="nowline"></div><div class="nextin">다음 미팅까지 <b>${hh?hh+"시간 ":""}${mm}분</b></div>`;nowPlaced=true;
       }
       const has=notes[m.id]&&(notes[m.id].content||(notes[m.id].met||[]).length||(notes[m.id].discussed||[]).length||(notes[m.id].followups||[]).length);
-      const unk=v=>v?esc(v):`<span style="color:var(--amber)">확인 중</span>`;
-      const k=typeKey(m),end=endTime(m);
-      h+=`<div class="item"><div class="mcard c-${ckey(cityOf(m))} ${m.id===nextId?"next":""}" style="--acc:var(--t-${k})" onclick="openMeeting('${m.id}')">
+      const k=typeKey(m),end=endTime(m),pl=placeOf(m);
+      const placeTxt=!m.placeType?"":(pl.isHotel?(pl.hotelName||"호텔"):"에이전시");
+      const open=(m.id in S.cardOpen)?S.cardOpen[m.id]:m.id===nextId;   // 다음 미팅은 기본으로 펼침
+      h+=`<div class="item"><div class="mcard c-${ckey(cityOf(m))} ${m.id===nextId?"next":""} ${open?"open":""}" data-id="${m.id}" style="--acc:var(--t-${k})" onclick="openMeeting('${m.id}')">
           <div class="mc-time"><b>${esc(m.time||"--:--")}</b>${end?`<span class="mc-end">${end}</span>`:""}</div>
           <i class="mc-bar"></i>
           <div class="mc-body" style="min-width:0">
-            <div class="mc-top"><span class="mc-type">${TYPE_LABEL[k]}</span><span class="mc-right">${statusBadge(m.status)}${m.agent?`<span class="av" title="${esc(m.agent)}">${esc(initials(m.agent))}</span>`:""}</span></div>
-            <div class="mc-title">${esc(m.agency)}</div>
-            <div class="mc-sub">${esc(m.agent||"담당 미정")}</div>
-            <div class="meta"><span>👥 <b>${unk(m.models)}</b></span><span>🎁 <b>${unk(m.gift)}</b></span>${m.duration?`<span>⏱ <b>${esc(m.duration)}분</b></span>`:""}${m.placeType?`<span>📍 <b>${esc(placeLabel(m))}</b></span>`:""}</div>
-            ${has?`<span class="rec">● 기록 있음</span>`:""}
+            <div class="mc-top"><span class="mc-type">${TYPE_LABEL[k]}</span><span class="mc-right">${has?`<span class="rec-ic" title="기록 있음">${LI.note}</span>`:""}${statusBadge(m.status)}${m.agent?`<span class="av" title="${esc(m.agent)}">${esc(initials(m.agent))}</span>`:""}</span></div>
+            <div class="mc-row"><div class="mc-title">${esc(m.agency)}</div><button class="mc-go" aria-label="길찾기 펼치기" onclick="event.stopPropagation();toggleCard('${m.id}')">${LI.nav}${LI.chev}</button></div>
+            <div class="mc-sub">${m.agent?`<span>${esc(m.agent)}</span>`:""}${placeTxt?`<span class="ln">${LI.pin}${esc(placeTxt)}</span>`:""}</div>
           </div>
-          <div class="acts" style="grid-column:1/-1" onclick="event.stopPropagation()">${actionButtons(m)}</div>
+          <div class="acts mc-acts" style="grid-column:1/-1" onclick="event.stopPropagation()">${actionButtons(m)}</div>
           </div></div>`;
       const nx=items[i+1];
       if(nx&&nx.kind!=="transit")h+=gapLine(m,nx);
@@ -818,15 +874,18 @@ function renderDay(){
   }
   // 항공·기차
   const fl=S.flights.filter(f=>f.date===S.date);
-  $("#flightBox").innerHTML=fl.length?`<h2 class="sec">항공·기차</h2>`+fl.map(f=>`<div class="card" style="margin-bottom:8px"><div class="ag">${esc(f.from)} → ${esc(f.to)} <small>${esc(f.no)}</small></div><div class="meta"><span>탑승 <b>${esc(f.dep)}</b></span><span>도착 <b>${esc(f.arr)}</b></span></div></div>`).join(""):"";
+  $("#flightBox").innerHTML=fl.length?`<h2 class="sec">항공·기차</h2>`+fl.map(f=>`<div class="card" style="margin-bottom:8px"><div class="ag">${LI.plane}${esc(f.from)} → ${esc(f.to)} <small>${esc(f.no)}</small></div><div class="meta"><span>탑승 <b>${esc(f.dep)}</b></span><span>도착 <b>${esc(f.arr)}</b></span></div></div>`).join(""):"";
   // 숙소 카드
   const lod=S.lodging.filter(l=>l.from<=S.date&&S.date<=l.to);
   $("#lodgingBox").innerHTML=lod.length?`<h2 class="sec">숙소</h2>`+lod.map(l=>{
     const fake={id:"L-"+l.city+"-"+l.from,city:l.city,agency:l.name,addr:l.addr,addrLocal:l.addrLocal,lat:l.lat||"",lng:l.lng||"",phone:"",wechat:"",placeType:"",date:S.date};
     LODG[fake.id]=fake;
-    const title=l.name?esc(l.name):`<span style="color:var(--amber)">숙소 미정 · 시트 HOTEL 탭에 입력해 주세요</span>`;
+    const known=!!(l.name||l.addr||(l.lat&&l.lng));
+    const dates=`<span>체크인 <b>${esc(l.from.slice(5))}</b></span><span>체크아웃 <b>${esc(l.to.slice(5))}</b></span>`;
+    if(!known)return `<div class="card" style="margin-bottom:8px;background:transparent;border:1.5px dashed var(--line)"><div class="ag mute" style="font-weight:600">숙소 정보 준비 중</div><div class="meta">${dates}</div></div>`;
+    const title=esc(l.name||"숙소");
     return `<div class="card" style="margin-bottom:8px"><div class="ag">${title}</div>
-      <div class="meta"><span>체크인 <b>${esc(l.from.slice(5))}</b></span><span>체크아웃 <b>${esc(l.to.slice(5))}</b></span>${l.booking?`<span>예약 <b>${esc(l.booking)}</b></span>`:""}</div>
+      <div class="meta">${dates}${l.booking?`<span>예약 <b>${esc(l.booking)}</b></span>`:""}</div>
       <div class="acts">${lodgingActs(fake)}</div></div>`}).join(""):"";
   // 하루 동선
   $("#dayActs").innerHTML=meets.length
@@ -854,7 +913,7 @@ function showRoute(){
   stops.forEach((m,i)=>{
     const pl=placeOf(m);
     h+=`<div class="stop"><div class="num">${i+1}</div><div class="card"><div class="row1"><div class="ag">${esc(m.time||"--:--")} · ${esc(m.agency)} <small>${esc(m.agent||"")}</small></div></div>`+
-       `<div class="addr">📍 ${esc(placeLabel(m))}${pl.addr?" · "+esc(pl.addr):` · <span style="color:var(--amber)">주소 없음</span>`}</div>`+
+       `<div class="addr"><span class="ln">${LI.pin}${esc(placeLabel(m))}</span>${pl.addr?" · "+esc(pl.addr):` · <span class="mute">주소 미정</span>`}</div>`+
        `<div class="acts">${actionButtons(m)}</div></div></div>`;
     const nx=stops[i+1];if(nx)h+=gapLine(m,nx).replace('class="travel"','class="travel" style="margin-left:40px"');
   });
@@ -893,7 +952,7 @@ function renderDetail(){
     <div class="meta"><span><b>${esc(m.date.slice(5).replace("-","/"))} ${esc(m.time||"")}</b></span>${statusBadge(m.status)}</div>
     <div class="acts">${actionButtons(m)}</div>
     <dl class="kv">
-      ${row("장소",esc(placeLabel(m)))}${row("주소",esc(placeOf(m).addr)||'<span style="color:var(--amber)">시트에 주소가 없어요</span>')}${row("지도 기준",placeOf(m).hasLL?'<b style="color:var(--teal)">좌표 (정확)</b>':'주소 검색 · '+esc(placeOf(m).query||"없음"))}${row("좌표",placeOf(m).hasLL?`${placeOf(m).lat}, ${placeOf(m).lng}`:`<span style="color:var(--amber)">${m.coordBad?esc("⚠ "+m.coordBad+" (입력값: "+m.coord+")"):"좌표 없음 — 시트의 '좌표' 열에 넣으면 지도가 정확해져요"}</span>`)}
+      ${row("장소",esc(placeLabel(m)))}${row("주소",esc(placeOf(m).addr)||'<span class="mute">아직 없음</span>')}${row("지도 기준",placeOf(m).hasLL?'<b style="color:var(--teal)">좌표 (정확)</b>':'주소 검색 · '+esc(placeOf(m).query||"없음"))}${row("좌표",placeOf(m).hasLL?`${placeOf(m).lat}, ${placeOf(m).lng}`:m.coordBad?`<span style="color:var(--amber)">${LI.warn}${esc(m.coordBad+" (입력값: "+m.coord+")")}</span>`:'<span class="mute">아직 없음</span>')}
       ${row("연락처",esc(m.phone))}${row(k.msgr,esc(m.wechat))}
       ${row("일정 유형",esc(m.type))}${row("소요시간",m.duration?esc(m.duration)+"분":"")}
       ${row("예정 모델",esc(m.models))}${row("예정 모델명",lnk(m.modelList))}
@@ -1005,7 +1064,7 @@ function renderReceipts(){
   <div class="fx" style="padding:14px">
     <div class="drop" id="drop">${isDesk()?"사진을 끌어다 놓거나 아래 버튼으로 선택":"영수증을 촬영하거나 앨범에서 선택"}
       <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <label class="btn red" style="cursor:pointer">📷 촬영<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this.files)"></label>
+        <label class="btn red" style="cursor:pointer">${LI.camera}촬영<input type="file" accept="image/*" capture="environment" hidden onchange="addPhotos(this.files)"></label>
         <label class="btn" style="cursor:pointer">앨범<input type="file" accept="image/*" multiple hidden onchange="addPhotos(this.files)"></label>
       </div>
       <div id="thumbs" style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap">${RC.photos.map(p=>`<img src="${p}" style="width:52px;height:52px;object-fit:cover;border-radius:8px">`).join("")}</div>
@@ -1052,7 +1111,7 @@ function delReceipt(id){
 }
 // 서버에 저장된 사진은 드라이브 링크라서 그대로는 그림으로 못 쓴다 → 필요할 때 서버에서 받아 와 보여 준다.
 const PH={}, PHQ=new Set();
-const BLANK_IMG="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='#ccc'/><text x='32' y='40' font-size='24' text-anchor='middle'>📷</text></svg>");
+const BLANK_IMG="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='#ccc'/><path d='M18 26h6l3-4h10l3 4h6v16H18z' fill='none' stroke='%23888' stroke-width='2.5' stroke-linejoin='round'/><circle cx='32' cy='33' r='5' fill='none' stroke='%23888' stroke-width='2.5'/></svg>");
 function photoOf(r){return (r.photos&&r.photos[0])||r.photo||""}
 function photoAttr(r){
   const p=photoOf(r);if(!p)return 'src="'+BLANK_IMG+'"';
@@ -1143,7 +1202,7 @@ function coordHelpHtml(){
   S.schedule.filter(m=>m.kind!=="transit").forEach(m=>{const pl=placeOf(m);if(!pl.hasLL&&(pl.addr||pl.hotelName))add(pl.isHotel?(pl.hotelName||"호텔"):m.agency,pl.addr||pl.hotelName,false,pl.addr||pl.hotelName)});
   S.lodging.forEach(l=>{if(!(l.lat&&l.lng)&&(l.addr||l.name))add(l.name||"숙소",l.addr||l.name,false,l.addr||l.name)});
   const items=[...seen.values()];
-  let h=`<h2 class="sec">좌표 채우기 (${items.length}곳)</h2><div class="fx"><div class="saved" style="line-height:1.65"><b>좌표가 있으면 어느 지도에서든 정확히 열려요.</b><br><br><b>💻 컴퓨터가 가장 쉬워요</b><br>① 아래 <b>구글에서 찾기</b>를 눌러 장소를 찾아요.<br>② 지도의 핀 위에서 <b>오른쪽 클릭</b> → 맨 위에 나온 숫자(예: 31.2197, 121.4750)를 <b>클릭하면 복사</b>돼요.<br>③ 시트 <b>TRIP SCHEDULE</b>(미팅), <b>HOTEL</b>(숙소) 탭의 <b>'좌표' 열</b>에 붙여넣어요.<br><br><b>📱 폰에서는</b><br>지도의 <b>빈 곳을 길게 눌러</b> 핀을 꽂고 나오는 숫자를 복사해요. (장소를 눌렀을 때 나오는 <b>6FCG+V6</b> 같은 글자는 '플러스 코드'라서 쓸 수 없어요.)<br><br>✅ 이런 모양을 다 읽어요: <b>31.2197, 121.4750</b> · <b>31.2197° N, 121.4750° E</b> · 구글 지도 <b>주소창 링크 통째로</b><br>※ 반드시 <b>구글 또는 애플 지도</b>에서 복사한 숫자를 쓰세요.</div></div>`;
+  let h=`<h2 class="sec">좌표 채우기 (${items.length}곳)</h2><div class="fx"><div class="saved" style="line-height:1.65"><b>좌표가 있으면 어느 지도에서든 정확히 열려요.</b><br><br><b>컴퓨터가 가장 쉬워요</b><br>① 아래 <b>구글에서 찾기</b>를 눌러 장소를 찾아요.<br>② 지도의 핀 위에서 <b>오른쪽 클릭</b> → 맨 위에 나온 숫자(예: 31.2197, 121.4750)를 <b>클릭하면 복사</b>돼요.<br>③ 시트 <b>TRIP SCHEDULE</b>(미팅), <b>HOTEL</b>(숙소) 탭의 <b>'좌표' 열</b>에 붙여넣어요.<br><br><b>폰에서는</b><br>지도의 <b>빈 곳을 길게 눌러</b> 핀을 꽂고 나오는 숫자를 복사해요. (장소를 눌렀을 때 나오는 <b>6FCG+V6</b> 같은 글자는 '플러스 코드'라서 쓸 수 없어요.)<br><br>이런 모양을 다 읽어요: <b>31.2197, 121.4750</b> · <b>31.2197° N, 121.4750° E</b> · 구글 지도 <b>주소창 링크 통째로</b><br>※ 반드시 <b>구글 또는 애플 지도</b>에서 복사한 숫자를 쓰세요.</div></div>`;
   if(!items.length)return h+`<div class="empty" style="margin-top:10px">좌표가 없는 장소가 없어요 🎉</div>`;
   items.forEach(it=>{
     h+=`<div class="card" style="margin-top:10px"><div class="ag" style="font-size:15px">${esc([...new Set(it.labels)].join(" · "))}</div><div style="font-size:12px;color:var(--mute);margin:4px 0 8px;word-break:break-all">${esc(it.addr)}</div><div class="acts" style="margin-top:0"><a class="act" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cnSimplify(it.addr))}">구글에서 찾기</a><button class="act" onclick="copy('${esc(it.addr).replace(/'/g,"&#39;")}','주소를 복사했습니다')">주소 복사</button></div></div>`;
@@ -1160,7 +1219,7 @@ function statusHtml(){
     <dt>서버가 좌표 전달 (숙소)</dt><dd>${yn(S.srv?S.srv.lodgingKey:null)}</dd>
     <dt>서버가 좌표 전달 (일정)</dt><dd>${yn(S.srv?S.srv.scheduleKey:null)}</dd>
     <dt>앱이 읽은 좌표</dt><dd>숙소 ${lc}곳 · 일정 ${sc}건${bad?` · <span style="color:var(--amber)">읽지 못한 값 ${bad}곳</span>`:""}</dd></dl>`;
-  if(S.srv&&(!S.srv.lodgingKey||!S.srv.scheduleKey))h+=`<div class="saved" style="margin-top:10px;color:var(--red);line-height:1.6">⚠ 서버(Apps Script)가 '좌표' 열을 아직 전달하지 않아요. <b>최신 Code.gs로 바꾸고 '새 버전'으로 배포</b>해야 해요.</div>`;
+  if(S.srv&&(!S.srv.lodgingKey||!S.srv.scheduleKey))h+=`<div class="saved" style="margin-top:10px;color:var(--red);line-height:1.6">${LI.warn}서버(Apps Script)가 '좌표' 열을 아직 전달하지 않아요. <b>최신 Code.gs로 바꾸고 '새 버전'으로 배포</b>해야 해요.</div>`;
   else if(S.srv&&lc+sc===0)h+=`<div class="saved" style="margin-top:10px;line-height:1.6">서버는 정상이에요. 시트의 '좌표' 칸이 비어 있거나 모양을 못 읽었어요.</div>`;
   return h+`</div>`;
 }
@@ -1193,11 +1252,11 @@ function renderOverview(){
       <div class="ov-city"><i class="dot c-${ckey(c)}"></i>${esc(c.zh)}</div>`;
     if(!its.length&&!S.flights.some(f=>f.date===d))h+=`<div class="ov-none">일정 없음</div>`;
     its.forEach(m=>{
-      if(m.kind==="transit")h+=`<div class="ov-chip t-transit">🚆 → ${esc(cityOf(m).zh)}</div>`;
+      if(m.kind==="transit")h+=`<div class="ov-chip t-transit">${LI.train}${esc(cityOf(m).zh)}</div>`;
       else h+=`<button class="ov-chip t-${typeKey(m)}" onclick="gotoMeeting('${m.id}')"><b>${esc(m.time||"")}</b>${esc(m.agency)}</button>`;
     });
-    S.flights.filter(f=>f.date===d).forEach(f=>{h+=`<div class="ov-chip t-transit">✈ ${esc(f.from)}→${esc(f.to)} ${esc(f.dep)}</div>`});
-    if(lod&&lod.name)h+=`<div class="ov-lodge">🏨 ${esc(lod.name)}</div>`;
+    S.flights.filter(f=>f.date===d).forEach(f=>{h+=`<div class="ov-chip t-transit">${LI.plane}${esc(f.from)}→${esc(f.to)} ${esc(f.dep)}</div>`});
+    if(lod&&lod.name)h+=`<div class="ov-lodge">${LI.hotel}${esc(lod.name)}</div>`;
     h+=`</div>`;
   });
   h+=`</div>`;
