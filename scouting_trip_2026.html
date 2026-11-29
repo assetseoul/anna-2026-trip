@@ -480,7 +480,7 @@ const EMERGENCY=[
   {n:"주몽골 대한민국 대사관",v:"(번호 확인 후 입력)"},
 ];
 
-const APP_VERSION="2026-11-12 · 좌표 r3";
+const APP_VERSION="2026-11-29 · 기록 화면 r1";
 /* ============================================================
    상태 · 저장소
    ============================================================ */
@@ -1369,7 +1369,9 @@ function statusHtml(){
     <dt>마지막 동기화</dt><dd>${S.lastSync?new Date(S.lastSync).toLocaleString("ko-KR"):"아직 없음"}</dd>
     <dt>서버가 좌표 전달 (숙소)</dt><dd>${yn(S.srv?S.srv.lodgingKey:null)}</dd>
     <dt>서버가 좌표 전달 (일정)</dt><dd>${yn(S.srv?S.srv.scheduleKey:null)}</dd>
+    <dt>서버가 사진 저장 지원</dt><dd>${yn(S.srv?!!S.srv.notePhotos:null)}</dd>
     <dt>앱이 읽은 좌표</dt><dd>숙소 ${lc}곳 · 일정 ${sc}건${bad?` · <span style="color:var(--amber)">읽지 못한 값 ${bad}곳</span>`:""}</dd></dl>`;
+  if(S.srv&&S.srv.lodgingKey&&S.srv.scheduleKey&&!S.srv.notePhotos)h+=`<div class="saved" style="margin-top:10px;line-height:1.6">서버(Apps Script)가 아직 사진 저장을 지원하지 않아요. 사진은 <b>이 폰에만</b> 저장되고, 새 버전으로 배포되면 자동으로 올라가요.</div>`;
   if(S.srv&&(!S.srv.lodgingKey||!S.srv.scheduleKey))h+=`<div class="saved" style="margin-top:10px;color:var(--red);line-height:1.6">⚠ 서버(Apps Script)가 '좌표' 열을 아직 전달하지 않아요. <b>최신 Code.gs로 바꾸고 '새 버전'으로 배포</b>해야 해요.</div>`;
   else if(S.srv&&lc+sc===0)h+=`<div class="saved" style="margin-top:10px;line-height:1.6">서버는 정상이에요. 시트의 '좌표' 칸이 비어 있거나 모양을 못 읽었어요.</div>`;
   return h+`</div>`;
