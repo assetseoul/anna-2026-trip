@@ -131,7 +131,7 @@ function pull() {
     var d = r["날짜"] instanceof Date ? Utilities.formatDate(new Date(r["날짜"].getTime()), "Asia/Seoul", "yyyy-MM-dd") : normDate(r["날짜"]);
     return {id: r["ID"], date: d, cat: r["분류"], amount: Number(r["금액"]), cur: r["통화"], memo: r["메모"], meetingId: r["연결 미팅 ID"], photos: links, by: r["작성자"], at: toMs_(r["등록 시각"])};
   });
-  return {schedule: sched, lodging: lodging, flights: flights, notes: notes, receipts: receipts};
+  return {schedule: sched, lodging: lodging, flights: flights, notes: notes, receipts: receipts, caps: {notePhotos: true}};
 }
 function j(s) { try { return JSON.parse(s || "[]"); } catch (e) { return []; } }
 function normDate(s) {
@@ -161,7 +161,25 @@ function findRow(sh, col, val) {
   for (var i = 0; i < v.length; i++) if (String(v[i][0]) === String(val)) return i + 2;
   return -1;
 }
+// 모델 자료 사진: 시트 칸에는 글자 수 제한(약 5만 자)이 있으므로 사진은 드라이브에 저장하고 링크만 시트에 적는다.
+// 같은 사진을 다시 저장해도 중복으로 만들지 않도록 파일 이름에 사진 내용 지문을 붙인다.
+function savePhotos_(list, d) {
+  (list || []).forEach(function (r) {
+    r.photos = (r.photos || []).map(function (p) {
+      if (String(p).indexOf("data:") !== 0) return p;
+      var bytes = Utilities.base64Decode(String(p).split(",")[1]);
+      var hash = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, bytes)
+        .map(function (x) { return ("0" + ((x + 256) % 256).toString(16)).slice(-2); }).join("").slice(0, 8);
+      var folder = folderFor("모델자료_" + (d.date || "날짜없음"));
+      var name = d.meetingId + "_" + (r.id || "m") + "_" + hash + ".jpg";
+      var same = folder.getFilesByName(name);
+      if (same.hasNext()) return same.next().getUrl();
+      return folder.createFile(Utilities.newBlob(bytes, "image/jpeg", name)).getUrl();
+    });
+  });
+}
 function saveNote(d) {
+  savePhotos_(d.discussed, d); savePhotos_(d.met, d);
   var sh = sheet(NOTES_TAB, ["미팅 ID","미팅 내용","논의 모델","실물 미팅 모델","피드백","팔로업","작성자","수정 시각"]);
   var feedback = (d.met || []).map(function (r) { return r.name + ": " + (r.feedback || ""); }).join("\n");
   var row = [d.meetingId, d.content || "", JSON.stringify(d.discussed || []), JSON.stringify(d.met || []), feedback, JSON.stringify(d.followups || []), d.by || "", d.at || Date.now()];
