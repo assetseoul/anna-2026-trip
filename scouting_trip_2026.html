@@ -222,6 +222,7 @@ details.nsec[open]>summary::after{content:"－"}
 .ent-ok{font-size:11px;font-weight:800;color:var(--teal);white-space:nowrap}
 .ent-l{display:block;font-size:12px;color:var(--teal);margin-top:6px;word-break:break-all}
 .ent-ph{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ent-ph img.miss,.ef-ph img.miss{opacity:.4}
 .ent-ph img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--soft)}
 .ent-t{white-space:pre-wrap;font-size:14.5px;line-height:1.6;margin-top:8px;word-break:break-word}
 .ent-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -550,7 +551,7 @@ async function syncNow(manual){
   try{
     // 1) 전송 대기분 일괄 전송
     if(S.queue.length){
-      const r=await api("push",{ops:S.queue});
+      const r=await api("push",{ops:await withPhotos(S.queue)});
       const ok=new Set(r.okIds||[]);
       S.queue=S.queue.filter(o=>!ok.has(o.opId));LS.set("queue",S.queue);
     }
@@ -570,6 +571,13 @@ async function syncNow(manual){
       const mine=S.receipts.filter(r=>pend.has(r.id));
       const ids=new Set(mine.map(r=>r.id));
       S.receipts=[...mine,...d.receipts.filter(r=>!ids.has(r.id))];LS.set("receipts",S.receipts);
+    }
+    // 서버가 사진 저장을 지원하게 되면, 폰에 보관해 둔 사진이 들어 있는 기록을 다시 보내 드라이브에 올린다
+    if(serverPhotos()){
+      let more=false;
+      S.reup=S.reup||{};
+      for(const id in S.notes){const n=S.notes[id];if(hasLocalRefs(n)&&!pendingNote(id)&&(S.reup[id]||0)<2){S.reup[id]=(S.reup[id]||0)+1;const m=byId(id)||{};S.queue.push({opId:uid(),type:"note",data:{meetingId:id,date:m.date||"",agency:m.agency||"",...n}});more=true}}
+      if(more){LS.set("queue",S.queue);syncNow.again=true}
     }
     S.lastSync=Date.now();LS.set("lastSync",S.lastSync);
     if(manual)toast("동기화 완료");
@@ -946,10 +954,51 @@ function fixIds(n){
 }
 function noteOf(id){return fixIds(S.notes[id]||(S.notes[id]={content:"",discussed:[],met:[],followups:[],by:"",at:null}))}
 const NOTE_PHOTO_MAX=4;
+/* 서버(Apps Script)가 사진 저장을 지원하지 않을 때도 쓸 수 있도록, 사진을 먼저 이 폰 안(IndexedDB)에 보관한다.
+   기록에는 'local:번호' 표시만 남고, 서버가 지원하게 되면 자동으로 드라이브에 올라간다. */
+const LP={};
+const IDBP={
+  db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{
+    if(typeof indexedDB==="undefined")return rej(new Error("no idb"));
+    const r=indexedDB.open("st26photos",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("p");
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async put(id,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("p","readwrite");t.objectStore("p").put(v,id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})},
+  async get(id){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction("p").objectStore("p").get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
+};
+const isLocalPh=p=>String(p).startsWith("local:");
+async function lpGet(id){if(LP[id])return LP[id];try{const v=await IDBP.get(id);if(v)LP[id]=v;return v}catch(e){return null}}
+async function storePhoto(dataUrl){
+  const id=uid();
+  try{await IDBP.put(id,dataUrl);LP[id]=dataUrl;return "local:"+id}
+  catch(e){if(serverPhotos())return dataUrl;throw e}   // 폰 저장소를 못 쓰면, 서버가 받을 수 있을 때만 그대로 둔다
+}
+const serverPhotos=()=>!!(S.srv&&S.srv.notePhotos);
+const hasLocalRefs=n=>["discussed","met"].some(l=>(n[l]||[]).some(e=>(e.photos||[]).some(isLocalPh)));
+// 서버로 보낼 때만 'local:' 표시를 실제 사진으로 바꾼다 (저장해 둔 대기열은 그대로 둔다)
+async function withPhotos(ops){
+  if(!serverPhotos())return ops;
+  const out=[];
+  for(const o of ops){
+    if(o.type!=="note"||!hasLocalRefs(o.data)){out.push(o);continue}
+    const d={...o.data};
+    for(const l of ["discussed","met"])d[l]=await Promise.all((d[l]||[]).map(async e=>({...e,photos:(await Promise.all((e.photos||[]).map(async p=>isLocalPh(p)?await lpGet(p.slice(6)):p))).filter(Boolean)})));
+    out.push({...o,data:d});
+  }
+  return out;
+}
+async function loadLocalPhotos(){
+  for(const img of document.querySelectorAll("img[data-local]")){
+    const id=img.dataset.local;img.removeAttribute("data-local");
+    const du=await lpGet(id);
+    if(du)img.src=du;else{img.classList.add("miss");img.title="다른 기기에서 찍은 사진이에요"}
+  }
+}
 const hasNoteData=n=>!!(n&&(n.content||(n.discussed||[]).length||(n.met||[]).length||(n.followups||[]).length));
 const pendingNote=id=>S.queue.some(o=>o.type==="note"&&o.data.meetingId===id);
-const photosOk=()=>!CONFIG.API_URL||!!(S.srv&&S.srv.notePhotos);   // 서버(Apps Script)가 사진 저장을 지원할 때만 켠다
-const phAttr=p=>String(p).startsWith("data:")?`src="${p}"`:(PH[p]?`src="${PH[p]}"`:`src="${BLANK_IMG}" data-link="${esc(p)}"`);
+const photosOk=()=>true;
+const phAttr=p=>String(p).startsWith("data:")?`src="${p}"`:(isLocalPh(p)?`src="${LP[String(p).slice(6)]||BLANK_IMG}"${LP[String(p).slice(6)]?"":` data-local="${esc(String(p).slice(6))}"`}`:(PH[p]?`src="${PH[p]}"`:`src="${BLANK_IMG}" data-link="${esc(p)}"`));
 const linkHtml=u=>{u=String(u||"").trim();if(!u)return "";const ok=/^https?:\/\//i.test(u);return ok?`<a class="ent-l" href="${esc(u)}" target="_blank" rel="noopener">🔗 ${esc(u.replace(/^https?:\/\//i,"").slice(0,48))}</a>`:`<div class="ent-l" style="color:var(--mute)">${esc(u)}</div>`};
 const SEC_TITLE={discussed:"논의한 모델",met:"실물 미팅 진행 모델 및 피드백"};
 
@@ -1009,8 +1058,8 @@ function entCard(list,e){
 function entForm(){
   const F=S.entForm,d=F.draft,met=F.list==="met";
   const photos=photosOk()
-    ?`<div class="ef-ph">${d.photos.map((p,i)=>`<div class="th"><img ${phAttr(p)} alt=""><button onclick="efDelPhoto(${i})" aria-label="사진 삭제">×</button></div>`).join("")}${d.photos.length<NOTE_PHOTO_MAX?`<label class="btn sm" style="cursor:pointer">📷 촬영<input type="file" accept="image/*" capture="environment" hidden onchange="efPhoto(this)"></label><label class="btn sm" style="cursor:pointer">앨범<input type="file" accept="image/*" multiple hidden onchange="efPhoto(this)"></label>`:""}</div>`
-    :`<div class="saved" style="margin-top:6px">사진 첨부는 Apps Script를 새 버전으로 배포하면 쓸 수 있어요.</div>`;
+    ?`<div class="ef-ph">${d.photos.map((p,i)=>`<div class="th"><img ${phAttr(p)} alt=""><button onclick="efDelPhoto(${i})" aria-label="사진 삭제">×</button></div>`).join("")}${d.photos.length<NOTE_PHOTO_MAX?`<label class="btn sm" style="cursor:pointer">📷 촬영<input type="file" accept="image/*" capture="environment" hidden onchange="efPhoto(this)"></label><label class="btn sm" style="cursor:pointer">앨범<input type="file" accept="image/*" multiple hidden onchange="efPhoto(this)"></label>`:""}</div>${CONFIG.API_URL&&!serverPhotos()?`<div class="saved" style="margin-top:6px;line-height:1.5">지금은 사진이 <b>이 폰에만</b> 저장돼요. 서버가 업데이트되면 자동으로 올라가요.</div>`:""}`
+    :"";
   return `<div class="entform"><div class="ef-t">${F.id?"모델 정보 수정":"새 모델 등록"}</div>
     <label class="f">모델 이름</label>
     <input id="efName" type="text" value="${esc(d.name)}" placeholder="이름" autocomplete="off" oninput="efIn('name',this.value)">
@@ -1032,7 +1081,7 @@ function closeEnt(){S.entForm=null;renderDetail()}
 async function efPhoto(el){
   const F=S.entForm;if(!F)return;
   for(const f of el.files){if(F.draft.photos.length>=NOTE_PHOTO_MAX){toast(`사진은 ${NOTE_PHOTO_MAX}장까지 넣을 수 있어요`);break}
-    try{F.draft.photos.push(await shrink(f,1280,.72))}catch(e){toast("사진을 읽지 못했어요")}}
+    try{F.draft.photos.push(await storePhoto(await shrink(f,1280,.72)))}catch(e){toast("사진을 저장하지 못했어요")}}
   renderDetail();
 }
 function efDelPhoto(i){if(S.entForm){S.entForm.draft.photos.splice(i,1);renderDetail()}}
@@ -1108,7 +1157,7 @@ function noteBarUpdate(){
   bar.className="nbar "+st;
   bar.innerHTML=`<div class="st"><i class="sd"></i><span>${txt}</span></div><div class="nb-btns"><button class="btn sm" onclick="copy(noteText(),'미팅 기록을 복사했습니다')">복사</button><button class="btn sm ${dis?"":"red"}" ${dis?"disabled":""} onclick="saveNote(false)">${dis&&st==="ok"?"✓ ":""}${btn}</button></div>`;
 }
-function noteAfterRender(){document.querySelectorAll("#detail .bigta").forEach(autogrow);noteBarUpdate();loadPhotos()}
+function noteAfterRender(){document.querySelectorAll("#detail .bigta").forEach(autogrow);noteBarUpdate();loadPhotos();loadLocalPhotos()}
 function leaveGuard(){
   const F=S.entForm;
   if(F&&(F.draft.name||F.draft.text||F.draft.link||F.draft.photos.length)&&!confirm("등록하지 않은 모델 정보가 있어요. 그래도 나갈까요?"))return false;
@@ -1234,7 +1283,9 @@ async function loadPhotos(){
 }
 async function openPhoto(p){
   const lb=$("#lightbox");lb.innerHTML="<span>불러오는 중…</span>";lb.classList.remove("hidden");
-  try{const src=String(p).startsWith("data:")?p:await fetchPhoto(p);lb.innerHTML='<img src="'+src+'" alt="">'}
+  try{
+    if(isLocalPh(p)){const du=await lpGet(String(p).slice(6));if(!du){lb.classList.add("hidden");toast("이 폰에는 없는 사진이에요 (다른 기기에서 찍은 사진)");return}lb.innerHTML='<img src="'+du+'" alt="">';return}
+    const src=String(p).startsWith("data:")?p:await fetchPhoto(p);lb.innerHTML='<img src="'+src+'" alt="">'}
   catch(e){lb.classList.add("hidden");toast("사진을 불러오지 못했어요 — 연결을 확인해 주세요")}
 }
 function viewPhoto(id){const r=S.receipts.find(x=>x.id===id);const p=r&&photoOf(r);if(p)openPhoto(p)}
