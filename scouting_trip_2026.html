@@ -480,7 +480,7 @@ const EMERGENCY=[
   {n:"주몽골 대한민국 대사관",v:"(번호 확인 후 입력)"},
 ];
 
-const APP_VERSION="2026-11-29 · 기록 화면 r1";
+const APP_VERSION="2026-11-30 · 동기화 중 입력 유지";
 /* ============================================================
    상태 · 저장소
    ============================================================ */
@@ -563,7 +563,13 @@ async function syncNow(manual){
     if(d.flights){S.flights=d.flights;LS.set("flights",S.flights)}
     if(d.notes){ // 서버가 더 최신이면 반영(대기 중인 내 변경은 보존)
       const pend=new Set(S.queue.filter(o=>o.type==="note").map(o=>o.data.meetingId));
-      for(const k in d.notes)if(!pend.has(k))S.notes[k]=fixIds(d.notes[k]);
+      for(const k in d.notes){
+        const loc=S.notes[k],srv=d.notes[k];
+        if(pend.has(k))continue;                                              // 아직 못 보낸 내 기록
+        if(k===S.meeting&&(S.noteDirty||S.entForm))continue;                  // 지금 쓰고 있는 기록
+        if(loc&&loc.at&&srv.at&&loc.at>srv.at&&hasNoteData(loc))continue;     // 내 쪽이 더 최신
+        S.notes[k]=fixIds(srv);
+      }
       LS.set("notes",S.notes);
     }
     if(d.receipts){
@@ -581,7 +587,7 @@ async function syncNow(manual){
     }
     S.lastSync=Date.now();LS.set("lastSync",S.lastSync);
     if(manual)toast("동기화 완료");
-    render();
+    softRender();
   }catch(e){
     if(String(e.message)==="forbidden"){S.code="";LS.set("code","");$("#pin").classList.remove("hidden");toast("접속 코드가 맞지 않습니다")}
     else if(manual)toast("연결 실패 — 로밍/네트워크 확인 후 다시 시도")}
@@ -1442,7 +1448,15 @@ function go(tab){
   $("#stripWrap").classList.toggle("hidden",tab!=="schedule"||(!!S.meeting&&!isDesk()));
   render();scrollTo(0,0);
 }
+// 동기화처럼 뒤에서 일어나는 갱신: 입력 중이거나 기록 화면을 보고 있으면 그 화면은 건드리지 않는다
+function editingNow(){const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest&&a.closest("main"))}
+function softRender(){
+  if(editingNow()){S.needRender=true;renderSync();return}   // 입력 중: 커서와 글자를 그대로 둔다
+  if(S.meeting&&S.tab==="schedule"){renderNav();renderSync();renderTabs();renderHead();renderDay();return}   // 기록 화면은 두고 일정 목록만 갱신
+  render();
+}
 function render(){
+  S.needRender=false;
   document.body.dataset.tab=(S.tab==="schedule"&&S.meeting&&!isDesk())?"detail":S.tab;
   renderNav();renderSync();renderTabs();renderHead();
   if(S.tab==="schedule"){renderDay();if(S.meeting){renderDetail();$("#detailWrap").classList.remove("hidden")}else if(isDesk()){const f=dayItems(S.date)[0];if(f){S.meeting=f.id;renderDetail();$("#detailWrap").classList.remove("hidden")}else $("#detailWrap").classList.add("hidden")}else $("#detailWrap").classList.add("hidden")}
