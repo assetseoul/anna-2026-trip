@@ -139,7 +139,7 @@ section{display:none;z-index:0}section.on{display:flex}.bimg{z-index:-1}
 <aside>연락처 표기를 확인해 주세요.</aside>
 </section>
 </div>
-<div id="hint">화면 오른쪽 탭: 다음 / 왼쪽 탭: 이전 / 좌우로 밀어도 이동</div>
+<a id="lang" href="en/" style="position:fixed;right:10px;top:10px;z-index:50;font:600 13px Arial,sans-serif;color:#fff;background:rgba(0,0,0,.45);border-radius:14px;padding:6px 11px;text-decoration:none">EN</a><script>(function(){var a=document.getElementById("lang"),b=a.getAttribute("href");function st(ev){ev.stopPropagation();}a.addEventListener("click",function(ev){ev.stopPropagation();a.href=b+location.hash;});a.addEventListener("touchstart",st,{passive:true});a.addEventListener("touchend",st);})();</script><div id="hint">화면 오른쪽 탭: 다음 / 왼쪽 탭: 이전 / 좌우로 밀어도 이동</div>
 <script>
 var S=[].slice.call(document.querySelectorAll('#stage > section')),i=0,st=document.getElementById('stage');
 function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='scale('+k+') translate(-50%,-50%)';}
