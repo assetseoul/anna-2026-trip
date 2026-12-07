@@ -213,7 +213,7 @@ details.nsec>summary small{color:var(--mute);font-size:12px}
 details.nsec>summary .cnt{margin-left:auto;background:var(--ink);color:var(--bg);border-radius:99px;font-size:11px;font-weight:800;padding:2px 9px}
 details.nsec>summary::after{content:"＋";color:var(--mute);margin-left:4px}
 details.nsec[open]>summary::after{content:"－"}
-.bigta{display:block;width:100%;min-height:220px;font-size:16px;line-height:1.6;padding:14px;margin-top:10px;resize:none;overflow:hidden;background:var(--card);border-radius:16px}
+.bigta{display:block;width:100%;min-height:220px;font-size:16px;line-height:1.6;padding:14px;margin-top:10px;resize:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:16px}
 .ent{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px;border:2px solid transparent;transition:border-color .4s}
 .ent.just{border-color:var(--teal);animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(.97)}100%{transform:none}}
@@ -480,7 +480,7 @@ const EMERGENCY=[
   {n:"주몽골 대한민국 대사관",v:"(번호 확인 후 입력)"},
 ];
 
-const APP_VERSION="2026-11-30 · 이동 일정 유형 수정 2";
+const APP_VERSION="2026-12-07 · 긴 기록 스크롤 수정";
 /* ============================================================
    상태 · 저장소
    ============================================================ */
@@ -946,6 +946,7 @@ function openMeeting(id){
   S.meeting=id;SS.set("meeting",id);renderDetail();
   if(!isDesk()){$("#listCol").classList.add("hidden");$("#deskSide").classList.add("hidden");$("#stripWrap").classList.add("hidden");$("#detailWrap").classList.remove("hidden");scrollTo(0,0)}
   else $("#detailWrap").classList.remove("hidden");
+  regrow();requestAnimationFrame(regrow);setTimeout(regrow,400);
 }
 function closeMeeting(){
   if(!leaveGuard())return;
@@ -1136,6 +1137,7 @@ function refreshNoteViews(mid){if(S.tab==="followups")renderFollowups();else if(
 
 /* 저장: 입력을 멈추면 자동으로 저장하고, 지금 어떤 상태인지 항상 아래 막대에 보여 준다 */
 let draftT;
+function regrow(){document.querySelectorAll("#detail .bigta").forEach(autogrow)}
 function autogrow(el){if(!el)return;el.style.height="auto";el.style.height=Math.max(el.scrollHeight+4,el.classList.contains("bigta")?(el.id==="nContent"?220:130):60)+"px"}
 function noteInput(el){
   const n=noteOf(S.meeting);n.content=el.value;n.by=S.user;n.at=Date.now();S.noteDirty=true;
@@ -1163,7 +1165,7 @@ function noteBarUpdate(){
   bar.className="nbar "+st;
   bar.innerHTML=`<div class="st"><i class="sd"></i><span>${txt}</span></div><div class="nb-btns"><button class="btn sm" onclick="copy(noteText(),'미팅 기록을 복사했습니다')">복사</button><button class="btn sm ${dis?"":"red"}" ${dis?"disabled":""} onclick="saveNote(false)">${dis&&st==="ok"?"✓ ":""}${btn}</button></div>`;
 }
-function noteAfterRender(){document.querySelectorAll("#detail .bigta").forEach(autogrow);noteBarUpdate();loadPhotos();loadLocalPhotos()}
+function noteAfterRender(){regrow();requestAnimationFrame(regrow);noteBarUpdate();loadPhotos();loadLocalPhotos()}
 function leaveGuard(){
   const F=S.entForm;
   if(F&&(F.draft.name||F.draft.text||F.draft.link||F.draft.photos.length)&&!confirm("등록하지 않은 모델 정보가 있어요. 그래도 나갈까요?"))return false;
@@ -1466,6 +1468,7 @@ function render(){
   if(S.tab==="fxv")renderFx();
   if(S.tab==="more")renderMore();
 }
+addEventListener("resize",()=>{if(typeof regrow==="function")regrow()});
 addEventListener("resize",()=>{clearTimeout(render._t);render._t=setTimeout(render,150)});
 
 /* ============================================================
