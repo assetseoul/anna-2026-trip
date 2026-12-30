@@ -60,9 +60,11 @@ const cityPhoto = c => { const l = L.filter(p => p.cityIt === c?.it); return l[0
 
 /* ── 가족 공유: 칸마다 [값, 시각]을 두고 나중 것이 이긴다. 연결이 없으면 out에 모아 두었다가 보낸다 ── */
 const code = () => T.demo ? "" : S.get("code", "");
-const api = async (q, body, c = code()) => {
-  const r = await fetch("/api/italy" + q, { method: body === undefined ? "GET" : "POST", headers: { "x-family-code": c }, body, cache: "no-store" });
-  if (!r.ok) throw Object.assign(new Error("공유 저장소 오류"), { status: r.status }); return r;
+const api = async (q, body, c = code(), again = 2) => { // 연결이 잠깐 끊기거나 막히면 두 번 더 해 본다
+  const retry = async e => { if (!again || !navigator.onLine) throw e; await new Promise(ok => setTimeout(ok, again === 2 ? 1500 : 5000)); return api(q, body, c, again - 1); };
+  let r; try { r = await fetch("/api/italy" + q, { method: body === undefined ? "GET" : "POST", headers: { "x-family-code": c }, body, cache: "no-store" }); } catch (e) { return retry(e); }
+  if (r.ok) return r;
+  const e = Object.assign(new Error("공유 저장소 오류"), { status: r.status }); if ([400, 401, 404].includes(r.status)) throw e; return retry(e);
 };
 const flat = (k, o) => Object.fromEntries(k === "votes" ? Object.entries(o).flatMap(([q, m]) => Object.entries(m).map(([n, c]) => [`votes/${q}/${n}`, c])) : Object.entries(o).map(([i, v]) => [`${k}/${i}`, v]));
 function push(cells) { S.raw("out", { ...S.get("out", {}), ...cells }); clearTimeout(push.t); push.t = setTimeout(sync, 700); }
@@ -493,7 +495,7 @@ function bar() { const m = [!navigator.onLine && "오프라인이에요. 저장�
 function invited() { // 초대 링크로 들어온 경우. 주소에 코드가 남지 않게 바로 지운다
   const m = location.hash.match(/^#join\/([\w-]{8,60})$/); if (!m) return false;
   history.replaceState(null, "", location.pathname + location.search + "#home");
-  if (code() !== m[1]) join(m[1]).then(ok => { if (ok && !S.get("me", "")) nameSheet(); }); return true;
+  if (code() !== m[1]) join(m[1]).then(ok => { if (!ok) { joinSheet("초대 링크로 연결하지 못했습니다. 인터넷을 확인한 뒤 연결을 다시 눌러 주세요."); $("jc").value = m[1]; } else if (!S.get("me", "")) nameSheet(); }); return true;
 }
 addEventListener("hashchange", () => { invited(); $("sheet").close(); render(); scrollTo(0, 0); $("app").querySelector(".days [aria-current]")?.scrollIntoView({ inline: "center", block: "nearest" }); });
 addEventListener("online", () => { bar(); loadFx(); loadWx(); sync(); }); addEventListener("offline", bar);
