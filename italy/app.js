@@ -215,7 +215,7 @@ function photoSheet(id) {
 let afterName = null;
 function nameSheet(then) {
   afterName = then; const ms = members();
-  sheet(shead("누구신가요?") + `<p class="mute" style="margin-top:6px">올린 사진에 이름이 표시되고, 내 e티켓이 먼저 열립니다.</p>${ms.length ? `<div class="seg">${ms.map(m => `<button data-a="iam" data-id="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : ""}${T.members.length ? "" : `<form data-f="iam"><label for="iName">이름 또는 호칭</label><input id="iName" required maxlength="12" autocomplete="off" placeholder="예: 엄마"><div class="acts"><button class="btn main wide">계속</button></div></form>`}`);
+  sheet(shead("누구신가요?") + `<p class="mute" style="margin-top:6px">올린 사진에 이름이 표시되고, 내 e티켓이 먼저 열립니다.</p>${ms.length ? `<div class="seg">${ms.map(m => `<button data-a="iam" data-id="${esc(m)}" aria-pressed="${m === S.get("me", "")}">${esc(m)}</button>`).join("")}</div>` : ""}${T.members.length ? "" : `<form data-f="iam"><label for="iName">이름 또는 호칭</label><input id="iName" required maxlength="12" autocomplete="off" placeholder="예: 엄마"><div class="acts"><button class="btn main wide">계속</button></div></form>`}`);
 }
 const setMe = n => { if (!members().includes(n)) S.set("members", [...members(), n]); S.set("me", n); $("sheet").close(); const f = afterName; afterName = null; render(); f?.(); };
 
@@ -340,7 +340,7 @@ const V = {
     else if (t < T.start) big = `출발까지 ${C.gap(kr.date < T.start ? kr.date : T.start, T.start)}일`;
     else if (T.end && t > T.end) big = "잘 다녀왔어요";
     else big = `여행 ${C.gap(T.start, t) + 1}일째`;
-    const me = S.get("me", ""), later = allEvents().filter(e => { if (e.who && members().includes(me) && !e.who.includes(me)) return false; const n = C.nowIn(e.tz || T.tz); return e.date + (e.time || "24") >= n.date + n.time && !S.get("done", {})[e.id]; });
+    const me = S.get("me", ""), later = allEvents().filter(e => { if (e.who && (members().includes(me) ? !e.who.includes(me) : e.who.length < 2)) return false; const n = C.nowIn(e.tz || T.tz); return e.date + (e.time || "24") >= n.date + n.time && !S.get("done", {})[e.id]; });
     const abs = e => { const n = C.nowIn(e.tz || T.tz); return Date.parse(`${e.date}T${e.time || "23:59"}Z`) - Date.parse(`${n.date}T${n.time}Z`); };
     const n = later.sort((a, b) => abs(a) - abs(b))[0], day = T.days.find(d => d.date === t);
     const urgent = T.bookings.filter(b => b.status !== "확정" || b.deadline).filter(b => b.status !== "확정" || (C.gap(t, b.deadline.date) >= 0 && C.gap(t, b.deadline.date) <= 14))
@@ -426,7 +426,7 @@ const V = {
     <div class="acts"><button class="btn" data-a="fxload">새로 받기</button><button class="btn" data-a="fxset">직접 입력</button></div></div>`;
   },
   more() {
-    return top("더보기") + `<div class="wrap"><h2>여행</h2><ul class="tiles">${link("cal", "내 스케줄", "mine")}${link("plus", "골라 담기", "do")}${link("ticket", "예약 현황", "book")}${link("search", "검색", "search")}</ul>
+    const me = S.get("me", ""); return top("더보기", members().length ? `<button class="who" data-a="who">${members().includes(me) ? `${esc(me)}님으로 보는 중` : "아직 이름을 고르지 않았습니다"}<b>${members().includes(me) ? "바꾸기" : "고르기"}</b></button>` : "") + `<div class="wrap"><h2>여행</h2><ul class="tiles">${link("cal", "내 스케줄", "mine")}${link("plus", "골라 담기", "do")}${link("ticket", "예약 현황", "book")}${link("search", "검색", "search")}</ul>
     <h2>현지에서</h2><ul class="tiles">${link("euro", "환율", "fx")}${link("talk", "대화 카드", "talk")}${link("info", "현지 정보", "tips")}${link("phone", "긴급 연락처", "sos")}</ul>
     <h2>가족과 준비</h2><ul class="tiles">${link("list", "체크리스트", "check")}${link("vote", "투표", "vote")}${link("album", "가족 공유", "family")}${T.members.length ? "" : link("people", "가족", "people")}${link("save", "백업", "data")}</ul></div>`;
   },
@@ -608,7 +608,7 @@ const A = {
   delPhoto: async d => { if (!confirm("이 사진을 삭제할까요?")) return; try { await P.del(d.id); } catch { return toast("삭제하지 못했습니다"); } album = album.filter(a => a.id !== d.id); $("sheet").close(); render(); if (code()) push({ ["photo/" + d.id]: [null, Date.now()] }); toast("삭제했습니다"); },
   fxload: () => loadFx(true),
   fxset: () => sheet(shead("환율 직접 입력") + `<form data-f="rate"><label for="rv">1유로는 몇 원인가요?</label><input id="rv" inputmode="decimal" required value="${fx()?.rate ?? ""}"><div class="acts"><button class="btn main wide">저장</button></div></form>`),
-  me: d => { S.set("me", d.id); render(); },
+  who: () => nameSheet(), me: d => { S.set("me", d.id); render(); },
   vote: d => { const me = S.get("me", ""); if (!members().includes(me)) return toast("고르는 사람을 먼저 눌러 주세요"); const v = S.get("votes", {}); v[d.id] = v[d.id] || {}; v[d.id][me] === d.c ? delete v[d.id][me] : v[d.id][me] = d.c; S.set("votes", v); render(); },
   delMember: d => { if (S.get("me", "") === d.id) S.set("me", ""); S.set("members", members().filter(m => m !== d.id)); render(); },
   ticket: d => ticketSheet(d.id, d.c),
@@ -619,7 +619,7 @@ const A = {
 };
 const F = {
   plan: f => { const { id, date, about } = f.dataset, t = $("pt").value, isNew = !inPlan(id); S.set("plan", [...plan().filter(m => m.item !== id), { item: id, date, time: t || PARTS.find(p => p[0] === about)?.[1] || "09:00", about: t ? "" : about || "오전" }]); $("sheet").close(); render(); landed(id, isNew); toast(isNew ? `${C.fmt(date)} 내 스케줄에 넣었습니다` : `${C.fmt(date)} ${t || about || "오전"}으로 바꿨습니다`.replace("후으로", "후로")); },
-  join: async () => { const then = afterJoin; if (await join($("jc").value.trim())) then ? then() : S.get("me", "") || nameSheet(); },
+  join: async () => { const then = afterJoin; if (await join($("jc").value.trim())) S.get("me", "") ? then?.() : nameSheet(then); },
   iam: () => { const n = $("iName").value.trim(); if (n) setMe(n); },
   rate: () => { const r = +$("rv").value.replace(/,/g, ""); if (!(r > 0)) return toast("환율을 숫자로 적어 주세요"); S.set("fx", { rate: r, at: Date.now(), manual: true }); $("sheet").close(); render(); },
   member: () => { const n = $("mName").value.trim(); if (!n) return; if (members().includes(n)) return toast("다른 이름을 써 주세요"); S.set("members", [...members(), n]); render(); $("mName").focus(); }
