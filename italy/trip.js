@@ -9,6 +9,7 @@
             type: flight train car stay food sight shop walk rest
    bookings {id, kind:"flight|stay|train|car|ticket|food", title, when, detail, status:"확정|대기|필요",
              deadline:{date, label}, addr, phone, url}
+   tips     {date(그날 화면에 뜬다), due(그때까지 챙길 일일 때), title, text}  꿀팁
    votes    {id, q, note, choices:[{id, title, note}]}
    place는 places.js의 명소 id. 적으면 일정에서 명소 카드로 이어진다.
    id는 한 번 정하면 바꾸지 않는다. 완료 표시와 메모가 id에 연결된다. */
@@ -34,13 +35,13 @@ window.TRIP = {
       { id: "a-tw405", book: "b-tw405", time: "19:15", type: "flight", title: "로마 도착", it: "TW405, Fiumicino T3", addr: "Aeroporto di Roma Fiumicino, Terminal 3", who: ["세원", "영학", "영심", "인현", "영은"] },
       { id: "a-ke931", book: "b-ke931", time: "19:30", type: "flight", title: "로마 도착", it: "KE931, Fiumicino T3", addr: "Aeroporto di Roma Fiumicino, Terminal 3", who: ["규식"] }
     ] },
-    { date: "2027-05-02", city: "rome", title: "로마 첫 번째 하루", note: "5월 첫 일요일이라 콜로세오 같은 국립 유적은 무료입장일이고, 예약을 받지 않아 줄이 깁니다. 바티칸 미술관은 쉽니다.", events: [] },
-    { date: "2027-05-03", city: "rome", title: "로마 두 번째 하루", note: "월요일입니다. 보르게세 미술관은 쉬고 바티칸 미술관은 엽니다.", events: [] },
+    { date: "2027-05-02", city: "rome", title: "로마 첫 번째 하루", events: [] },
+    { date: "2027-05-03", city: "rome", title: "로마 두 번째 하루", events: [] },
     { date: "2027-05-04", city: "florence", title: "로마에서 피렌체로", note: "오전에 기차로 옮기고 오후부터 피렌체를 봅니다.", events: [
       { id: "t-rofi", book: "b-rofi", time: "10:00", about: "오전", type: "train", title: "로마에서 피렌체로 이동", it: "Roma Termini – Firenze S. M. Novella", addr: "Roma Termini", note: "고속열차로 1시간 30분쯤. 열차 시간은 아직 정하지 않았습니다" }
     ] },
     { date: "2027-05-05", city: "florence", title: "피렌체에서 온종일", events: [] },
-    { date: "2027-05-06", city: "modena", title: "모데나에서 점심, 밀라노로", note: "12시 30분 점심에 맞춰 오전에 피렌체를 떠납니다.", events: [
+    { date: "2027-05-06", city: "modena", title: "모데나에서\u00a0점심, 밀라노로", events: [
       { id: "t-fimo", book: "b-fimo", time: "09:30", about: "오전", type: "train", title: "피렌체에서 모데나로 이동", it: "Firenze S. M. Novella – Modena", addr: "Stazione di Firenze Santa Maria Novella", note: "볼로냐에서 한 번 갈아타고 1시간 30분쯤. 늦어도 10시에는 출발해야 여유가 있습니다" },
       { id: "x-bologna", time: "09:31", about: "선택", type: "walk", title: "볼로냐 잠깐 들르기", it: "Piazza Maggiore, Bologna", addr: "Piazza Maggiore, Bologna", note: "생략해도 되는 일정. 들르려면 8시쯤 피렌체에서 출발하세요" },
       { id: "l-franc", book: "b-franc", time: "12:30", type: "food", title: "오스테리아 프란체스카나 점심", it: "Osteria Francescana", addr: "Osteria Francescana, Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/", todo: "francescana", note: "예약 확정" },
@@ -57,6 +58,17 @@ window.TRIP = {
     { date: "2027-05-09", title: "집으로", events: [
       { id: "a-ke928-08", book: "b-ke928-08", time: "16:35", tz: "Asia/Seoul", type: "flight", title: "인천 도착", it: "KE928", who: ["세원", "영학", "영심", "인현"], note: "인천 T2" }
     ] }
+  ],
+  tips: [
+    { date: "2027-05-02", title: "콜로세오가 무료인 날", text: "매달 첫 일요일은 국립 유적이 무료입니다. 예약을 받지 않아 줄이 길어요." },
+    { date: "2027-05-02", title: "바티칸은 월요일에", text: "바티칸 미술관은 일요일에 보통 쉽니다. 5월 3일로 잡으세요." },
+    { date: "2027-05-03", title: "보르게세는 쉬는 날", text: "월요일에 쉬는 미술관이 많습니다. 바티칸 미술관은 엽니다." },
+    { date: "2027-05-04", title: "기차표는 미리", text: "고속열차는 일찍 살수록 여섯 자리를 나란히 고르기 좋습니다." },
+    { date: "2027-05-05", title: "우피치는 시간 예약", text: "우피치와 다비드상은 예약하면 긴 줄을 피할 수 있습니다." },
+    { date: "2027-05-06", title: "늦어도 10시에는 출발", text: "12시 30분 점심에 맞추려면 11시 30분까지 모데나에 도착해야 합니다." },
+    { date: "2027-05-06", title: "짐 맡길 곳 정하기", text: "큰 짐을 들고 이동하는 날입니다. 모데나에서 맡길 곳을 찾아 두세요." },
+    { date: "2027-05-06", due: "2027-04-29", title: "못 먹는 음식 알리기", text: "오스테리아 프란체스카나에는 일주일 전까지 알려야 합니다." },
+    { date: "2027-05-06", due: "2027-05-02", title: "카드 한도 확인", text: "식사 나흘 전, 식당을 예약한 카드에 보증 승인이 잡힙니다." }
   ],
   bookings: [
     { id: "b-franc", todo: "francescana", kind: "food", title: "오스테리아 프란체스카나", when: "5월 6일 목요일 12:30", status: "확정", detail: "모데나. 마시모 보투라 셰프의 미슐랭 3스타 식당", addr: "Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/" },
