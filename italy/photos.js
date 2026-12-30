@@ -281,5 +281,185 @@ window.PHOTOS = {
   "by": "Chris Olszewski",
   "lic": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "popolo": {
+  "page": "https://commons.wikimedia.org/wiki/File:Rome-Piazza_del_Popolo-Ob%C3%A9lisque_et_%C3%A9glises_Santa_Maria.jpg",
+  "by": "Jean-Christophe BENOIST",
+  "lic": "CC BY 2.5",
+  "lu": "https://creativecommons.org/licenses/by/2.5"
+ },
+ "bocca": {
+  "page": "https://commons.wikimedia.org/wiki/File:Et%C3%A0_imperiale,_chiusino_a_forma_di_mascherone_di_divinit%C3%A0_fluviale,_detta_bocca_della_verit%C3%A0,_collocata_qui_nel_1632.jpg",
+  "by": "Sailko",
+  "lic": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "caracalla": {
+  "page": "https://commons.wikimedia.org/wiki/File:Baths_of_Caracalla,_facing_Caldarium.jpg",
+  "by": "Ethan Doyle White",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "luigi": {
+  "page": "https://commons.wikimedia.org/wiki/File:Caravaggio_%E2%80%94_The_Calling_of_Saint_Matthew.jpg",
+  "by": "Gleb Simonov",
+  "lic": "CC0",
+  "lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "vincoli": {
+  "page": "https://commons.wikimedia.org/wiki/File:Michelangelo%27s_Moses_(Rome).jpg",
+  "by": "Livioandronico2013",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "maggiore": {
+  "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Santa_Maria_Maggiore_(Rome).jpg",
+  "by": "Livioandronico2013",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ghetto": {
+  "page": "https://commons.wikimedia.org/wiki/File:Carciofi_alla_giudia_1.jpg",
+  "by": "Mooonswimmer",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pasta": {
+  "page": "https://commons.wikimedia.org/wiki/File:Making_a_better_homemade_pasta.jpg",
+  "by": "Joy",
+  "lic": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "medicee": {
+  "page": "https://commons.wikimedia.org/wiki/File:Medici_Chapel_Interior.jpg",
+  "by": "Giulio09445",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "bargello": {
+  "page": "https://commons.wikimedia.org/wiki/File:03_2015_Cortile-scalone-loggia-stemmi-bifora-volte_a_crocera,_finestre_polilobate_cuspidate-ordine_corinzio-pilastri_ottagonali-leone-Museo_nazionale_del_Bargello_(Firenze)_Photo_Paolo_Villa_FOTO9234bisimg_0001.jpg",
+  "by": "Paolo Villa",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "smnovella": {
+  "page": "https://commons.wikimedia.org/wiki/File:Florence,_Santa_Maria_Novella,_facade.jpg",
+  "by": "Armin Kleiner",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "spirito": {
+  "page": "https://commons.wikimedia.org/wiki/File:Chiesa_Santo_Spirito,_Firenze.jpg",
+  "by": "Lucarelli",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "schiacciata": {
+  "page": "https://commons.wikimedia.org/wiki/File:Focaccia_al_rosmarino.jpg",
+  "by": "Charles Haynes from Bangalore, India",
+  "lic": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "buchette": {
+  "page": "https://commons.wikimedia.org/wiki/File:Florenz_-_Ehem._Verkaufsfenster_f%C3%BCr_Wein.jpg",
+  "by": "Mattes",
+  "lic": "Public domain",
+  "lu": ""
+ },
+ "albinelli": {
+  "page": "https://commons.wikimedia.org/wiki/File:Porcini_al_Mercato_Storico_Albinelli_(Modena).jpg",
+  "by": "El Mono Español",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "balsamico": {
+  "page": "https://commons.wikimedia.org/wiki/File:Barrels_vinegar.jpg",
+  "by": "Guam",
+  "lic": "CC BY-SA 3.0",
+  "lu": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "ferrari": {
+  "page": "https://commons.wikimedia.org/wiki/File:Modena_Museo_Casa_Enzo_Ferrari_21.jpg",
+  "by": "Zairon",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "bologna": {
+  "page": "https://commons.wikimedia.org/wiki/File:Piazza_Maggiore_2025.jpg",
+  "by": "Nick.mon",
+  "lic": "CC0",
+  "lu": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+ },
+ "torri": {
+  "page": "https://commons.wikimedia.org/wiki/File:Asinelli_e_Garisenda.jpg",
+  "by": "Vanni Lazzari",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "portici": {
+  "page": "https://commons.wikimedia.org/wiki/File:Portico_del_Pavaglione_-_Via_dell%27Archiginnasio_(4).JPG",
+  "by": "Fabio Marseglia",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "quadri": {
+  "page": "https://commons.wikimedia.org/wiki/File:Tagliatelle_al_rag%C3%B9_(image_modified).jpg",
+  "by": "Ivan Vighetto",
+  "lic": "CC BY-SA 3.0",
+  "lu": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "sforza": {
+  "page": "https://commons.wikimedia.org/wiki/File:20110725_Castello_Sforzesco_Milan_5557.jpg",
+  "by": "Jakub Hałun",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "brera": {
+  "page": "https://commons.wikimedia.org/wiki/File:El_Beso_(Pinacoteca_de_Brera,_Mil%C3%A1n,_1859).jpg",
+  "by": "Francesco Hayez",
+  "lic": "Public domain",
+  "lu": ""
+ },
+ "scala": {
+  "page": "https://commons.wikimedia.org/wiki/File:Teatro_alla_Scala_interior_Milan.jpg",
+  "by": "Wolfgang Moroder",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "maurizio": {
+  "page": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Maurizio_al_Monastero_Maggiore_-_Milano_16.jpg",
+  "by": "Casalmaggiore Provincia",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "bosco": {
+  "page": "https://en.wikipedia.org/wiki/File:Bosco_Verticale_Milano.jpg",
+  "by": "Darsheni",
+  "lic": "CC-BY-SA-3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "risotto": {
+  "page": "https://commons.wikimedia.org/wiki/File:Risotto_giallo_(6954045202).jpg",
+  "by": "Michele Ursino",
+  "lic": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "aperitivo": {
+  "page": "https://commons.wikimedia.org/wiki/File:Aperol_Spritz_at_Eataly_-_March_2022_-_Sarah_Stierch.jpg",
+  "by": "Missvain",
+  "lic": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "navigli": {
+  "page": "https://commons.wikimedia.org/wiki/File:Naviglio_Grande,_Milano.jpg",
+  "by": "Flavmi",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "moda": {
+  "page": "https://commons.wikimedia.org/wiki/File:Milano,_via_Monte_Napoleone_(30706269962).jpg",
+  "by": "Dimitris Kamaras from Athens, Greece",
+  "lic": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0"
  }
 };

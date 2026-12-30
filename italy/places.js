@@ -69,4 +69,7 @@ window.PLACES = [
    "사람 인 자처럼 갈라진 코모 호수의 가운데 끝에 있어요. 계단 골목과 오래된 별장 정원이 어우러져 예부터 휴양지로 사랑받았어요.",
    ["돌계단 골목 살리타 세르벨로니", "호수가 갈라지는 푼타 스파르티벤토"], "바렌나에서 배를 타면 15분쯤 걸려요."]]]
 ].flatMap(([city, cityName, cityIt, list]) => list.map(([id, name, it, wiki, lat, lon, r, line, story, look, tip]) =>
-  ({ id, city, cityName, cityIt, name, it, wiki, lat, lon, r, line, story, look, tip })));
+  ({ id, city, cityName, cityIt, kind: "see", name, it, wiki, lat, lon, r, line, story, look, tip, addr: `${it}, ${cityIt}`, off: { uffizi: [1], david: [1], sistina: [0], cenacolo: [1] }[id] || [] })));
+/* 머무는 도시에서 하루로 다녀올 수 있는 근교. from은 카드에 적는 말, addr은 지도에서 찾을 이름 */
+Object.entries({ pisa: ["firenze", "Torre di Pisa, Pisa"], siena: ["firenze", "Piazza del Campo, Siena"], gimignano: ["firenze", "San Gimignano"], bellagio: ["milano", "Bellagio, Como"] })
+  .forEach(([id, [city, addr]]) => { const home = window.PLACES.find(p => p.city === city); Object.assign(window.PLACES.find(p => p.id === id), { kind: "trip", city, cityName: home.cityName, cityIt: home.cityIt, from: `${home.cityName}에서 다녀오는 근교`, addr }); });

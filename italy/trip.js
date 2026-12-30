@@ -4,8 +4,8 @@
 
    members  ["이름", ...]
    cities   {id, name, it, lat, lon}
-   days     {date:"YYYY-MM-DD", city:"rome", title, note, events:[...]}  city가 미정이면 생략
-   events   {id, time:"HH:MM", tz:"Asia/Seoul"|"Asia/Tokyo"(이탈리아 시각이 아닐 때만), type, title, it, addr, phone, url, note, status, place, who:["이름"](일부만 해당할 때), book(예약 id, e티켓 버튼), about:"오전"(시간 미정일 때 time 대신 보여줄 말), todo(골라 담기 카드 id)}
+   days     {date:"YYYY-MM-DD", city:"rome", title, note, events:[...]}  city가 미정이면 생략. also는 그날 들를 수 있는 다른 도시
+   events   {id, time:"HH:MM", tz:"Asia/Seoul"|"Asia/Tokyo"(이탈리아 시각이 아닐 때만), type, title, it, addr, phone, url, note, status, place, who:["이름"](일부만 해당할 때), book(예약 id, e티켓 버튼), about:"오전"(시간 미정일 때 time 대신 보여줄 말), todo(명소 카드 id)}
             type: flight train car stay food sight shop walk rest
    bookings {id, kind:"flight|stay|train|car|ticket|food", title, when, detail, status:"확정|대기|필요",
              deadline:{date, label}, addr, phone, url,
@@ -42,7 +42,7 @@ window.TRIP = {
       { id: "t-rofi", book: "b-rofi", time: "10:00", about: "오전", type: "train", title: "로마에서 피렌체로 이동", it: "Roma Termini – Firenze S. M. Novella", addr: "Roma Termini", note: "고속열차로 1시간 30분쯤. 열차 시간은 아직 정하지 않았습니다" }
     ] },
     { date: "2027-05-05", city: "florence", title: "피렌체에서 온종일", events: [] },
-    { date: "2027-05-06", city: "modena", title: "모데나에서\u00a0점심, 밀라노로", events: [
+    { date: "2027-05-06", city: "modena", also: ["Bologna", "Milano"], title: "모데나에서\u00a0점심, 밀라노로", events: [
       { id: "t-fimo", book: "b-car", time: "09:30", about: "오전", type: "car", title: "피렌체에서 모데나로 이동", it: "Firenze – Modena", addr: "Via Stella 22, 41121 Modena", note: "전세 차량으로 2시간쯤. 바로 가면 9시 30분쯤, 볼로냐에 들르면 8시쯤 출발하세요" },
       { id: "x-bologna", time: "09:31", about: "선택", type: "walk", title: "볼로냐 잠깐 들르기", it: "Piazza Maggiore, Bologna", addr: "Piazza Maggiore, Bologna", note: "갈 수도 있는 일정. 8시쯤 피렌체에서 출발하면 볼로냐에서 1시간쯤 걷고 점심에 맞출 수 있습니다" },
       { id: "l-franc", book: "b-franc", time: "12:30", type: "food", title: "오스테리아 프란체스카나 점심", it: "Osteria Francescana", addr: "Osteria Francescana, Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/", todo: "francescana", note: "예약 확정" },

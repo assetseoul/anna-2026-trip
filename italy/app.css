@@ -246,3 +246,4 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 .tk>div:not(.sk){width:100%}.tk img{display:block;width:100%;max-width:none;margin-bottom:2%;background:#fff}.tk .sk{margin:0;height:100%;border-radius:0}
 .who{display:flex;gap:12px;align-items:center;min-height:44px;margin:-10px 0;color:inherit;font:inherit}.who b{font-weight:600;color:var(--link)}
 .past{opacity:.45}
+.seg.big{gap:18px}.seg.big button{font-size:20px}.rail+.wrap .seg.big{margin-top:44px}
