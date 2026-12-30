@@ -1,12 +1,12 @@
 /* 이탈리아 2027 가족 공유. 가족 코드(ITALY_FAMILY_CODE)를 아는 사람만 읽고 쓸 수 있다.
-   비공개 Blob 저장소에 state.json(투표, 완료, 메모, 사진 목록), photo/*.jpg, ticket/*.jpg 를 둔다. */
+   비공개 Blob 저장소에 state.json(투표, 메모, 사람별 스케줄, 사진 목록), photo/*.jpg, ticket/*.jpg 를 둔다. */
 import { timingSafeEqual, createHash } from "node:crypto";
 import { get, put, del, head } from "@vercel/blob";
 
 const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const hash = s => createHash("sha256").update(s).digest();
 const json = (o, status = 200) => Response.json(o, { status, headers: { "Cache-Control": "no-store" } });
-const KEY = /^(done|notes|votes|photo)\/[\p{L}\p{N}_.\-/]{1,100}$/u;
+const KEY = /^(done|notes|votes|photo|plan)\/[\p{L}\p{N}_.\-/]{1,100}$/u;
 const MAX = 4_400_000;
 
 async function denied(req) {
