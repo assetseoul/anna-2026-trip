@@ -149,12 +149,30 @@ const ticketBtns = (b, who) => {
   const btn = (t, text, main) => `<button${main ? ` class="btn main"` : ""} data-a="ticket" data-id="${esc(b.id)}" data-c="${esc(t.who)}">${main ? icon("ticket") : ""}${text}</button>`;
   return me || l.length === 1 ? `<div class="acts">${btn(me || l[0], "e티켓 보기", 1)}</div>${l.length > 1 ? `<div class="seg">${l.filter(t => t !== (me || l[0])).map(t => btn(t, esc(t.who))).join("")}</div>` : ""}` : `<h3 style="margin-top:22px">e티켓 보기</h3><div class="seg">${l.map(t => btn(t, esc(t.who))).join("")}</div>`;
 };
+/* 두 손가락으로 벌리고 오므려 확대한다. 한 손가락은 그대로 스크롤이고, 두 번 두드리면 그 자리를 확대하거나 되돌린다 */
+function pinch(box) {
+  const page = box.firstElementChild, MAX = 5; let z = 1, from = null, tap = null;
+  const spot = (x, y) => { const b = box.getBoundingClientRect(); return [x - b.left, y - b.top]; };
+  const grab = (x, y) => { const [mx, my] = spot(x, y); return { z, u: (box.scrollLeft + mx) / page.offsetWidth, v: (box.scrollTop + my) / page.offsetHeight }; };
+  const set = (n, g, x, y) => { const [mx, my] = spot(x, y); z = Math.min(MAX, Math.max(1, n)); page.style.width = z * 100 + "%"; box.scrollLeft = g.u * page.offsetWidth - mx; box.scrollTop = g.v * page.offsetHeight - my; };
+  const two = t => [Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1, (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  box.addEventListener("touchstart", e => { if (e.touches.length !== 2) return; const [d, x, y] = two(e.touches); from = { d, ...grab(x, y) }; tap = null; if (e.cancelable) e.preventDefault(); }, { passive: false });
+  box.addEventListener("touchmove", e => { if (!from || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); const [d, x, y] = two(e.touches); set(from.z * d / from.d, from, x, y); }, { passive: false });
+  ["touchend", "touchcancel"].forEach(t => box.addEventListener(t, e => { if (e.touches.length < 2) from = null; }));
+  box.addEventListener("gesturestart", e => e.preventDefault());
+  box.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); set(z * Math.exp(-e.deltaY / 200), grab(e.clientX, e.clientY), e.clientX, e.clientY); }, { passive: false });
+  box.addEventListener("click", e => {
+    if (!tap || e.timeStamp - tap.t > 350 || Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 30) { tap = { t: e.timeStamp, x: e.clientX, y: e.clientY }; return; }
+    tap = null; const g = grab(e.clientX, e.clientY), a = z, b = z > 1.1 ? 1 : 2.5, t0 = performance.now(), ms = calm.matches ? 1 : 240;
+    const step = now => { const k = Math.min(1, Math.max(0, now - t0) / ms); set(a + (b - a) * (1 - (1 - k) ** 3), g, e.clientX, e.clientY); if (k < 1 && !from) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  });
+}
 async function ticketSheet(id, who) {
   const b = T.bookings.find(x => x.id === id), t = b?.tickets.find(x => x.who === who); if (!t) return;
   if (!code()) return joinSheet("e티켓에는 예약번호가 있어서 가족 코드를 입력한 기기에서만 열립니다.", () => ticketSheet(id, who));
-  sheet(shead(`${esc(who)} e티켓`, esc(b.title)) + `<div class="tk" id="tk" data-a="zoom"><div class="sk" role="status" aria-label="e티켓을 여는 중"></div></div><p class="small mute" style="margin-top:10px">누르면 크게 보입니다. 금액이 적힌 부분은 뺐습니다.</p>`);
+  sheet(shead(`${esc(who)} e티켓`, esc(b.title)) + `<div class="tk" id="tk" tabindex="0"><div class="sk" role="status" aria-label="e티켓을 여는 중"></div></div>`);
   const box = $("tk");
-  try { const l = await Promise.all(t.pages.map(ticketBlob)); if (box.isConnected) box.innerHTML = l.map((x, i) => `<img src="${URL.createObjectURL(x)}" alt="${esc(who)} e티켓 ${i + 1}쪽">`).join(""); }
+  try { const l = await Promise.all(t.pages.map(ticketBlob)); if (box.isConnected) { box.innerHTML = `<div>${l.map((x, i) => `<img src="${URL.createObjectURL(x)}" alt="${esc(who)} e티켓 ${i + 1}쪽" draggable="false">`).join("")}</div>`; pinch(box); } }
   catch { if (box.isConnected) box.innerHTML = `<p>e티켓을 받지 못했습니다. 인터넷에 연결한 뒤 다시 열어 주세요.</p>`; }
 }
 
@@ -593,7 +611,7 @@ const A = {
   me: d => { S.set("me", d.id); render(); },
   vote: d => { const me = S.get("me", ""); if (!members().includes(me)) return toast("고르는 사람을 먼저 눌러 주세요"); const v = S.get("votes", {}); v[d.id] = v[d.id] || {}; v[d.id][me] === d.c ? delete v[d.id][me] : v[d.id][me] = d.c; S.set("votes", v); render(); },
   delMember: d => { if (S.get("me", "") === d.id) S.set("me", ""); S.set("members", members().filter(m => m !== d.id)); render(); },
-  ticket: d => ticketSheet(d.id, d.c), zoom: (d, el) => el.classList.toggle("big"),
+  ticket: d => ticketSheet(d.id, d.c),
   join: () => joinSheet("가족에게 받은 코드를 적어 주세요."),
   invite: async () => { const url = joinLink(); if (navigator.share) try { return await navigator.share({ title: document.title, url }); } catch (e) { if (e.name === "AbortError") return; } copy(url); },
   leave: () => { if (!confirm("이 기기에서 가족 공유를 끊을까요? 보관해 둔 e티켓도 이 기기에서 지웁니다.")) return; S.raw("code", ""); keeping = false; P.all().then(l => Promise.all(l.filter(x => x.ticket).map(x => P.del(x.id)))).catch(() => {}); render(); },

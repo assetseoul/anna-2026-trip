@@ -107,7 +107,7 @@ dialog::backdrop{background:#14170fb0}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-width:641px){.hero,.cover{border-radius:0 0 20px 20px}}
-.tk{overflow-x:auto;margin:16px -20px 0;padding:0 8px;background:var(--bg)}.tk img{display:block;width:100%;margin-bottom:8px;background:#fff}.tk.big img{width:240%;max-width:none}.tk p{padding:20px 12px}
+.tk p{padding:20px 24px}
 /* 유리 질감: 뒤가 흐리게 비치고 위쪽 가장자리에 빛이 맺힌다. --g 면, --gl 빛 테두리 */
 :root{--g:light-dark(#ffffff8c,#3a40298c);--gl:light-dark(#ffffffe6,#ffffff38);--gs:light-dark(#2f332324,#00000059)}
 .hero,.cover,.full,.seek,.view,.pc{--g:#f4f0e22e;--gl:#ffffff73;--gs:#00000038}
@@ -197,7 +197,7 @@ h2{margin:64px 0 18px}.ch{align-items:center}.ch h2{margin-bottom:18px}.wrap>h2:
 .dh h2{display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.4;letter-spacing:0;font-weight:600}.dh h2 b{font-size:44px;line-height:1;font-weight:500;letter-spacing:-.04em}.dh h2 .mute{font-weight:500}.rb.soft{color:var(--link)}
 .edit{background:none;color:var(--mute)}.ph{width:56px;height:68px;border-radius:14px}
 .plan .line{font-size:14px}.empty{background:none;padding:0;margin-top:32px}
-#sheetBody{padding:26px 24px calc(34px + env(safe-area-inset-bottom))}#sheetBody .full,#sheetBody .view{margin:-26px -24px 0}#sheetBody .seg{margin:14px -24px 0;padding:0 24px}.tk{margin:16px -24px 0}
+#sheetBody{padding:26px 24px calc(34px + env(safe-area-inset-bottom))}#sheetBody .full,#sheetBody .view{margin:-26px -24px 0}#sheetBody .seg{margin:14px -24px 0;padding:0 24px}
 .full{padding:20px 24px 30px}.story{margin-top:32px;line-height:1.85}#sheetBody h2{margin-top:48px}#sheetBody .shead h2{margin-top:4px}
 @media(prefers-reduced-transparency:reduce){#tabs,.tip{background:var(--card)}.rb,.add{background:#24281b;color:#fff}}
 /* 아이콘이 있는 줄은 아이콘과 글자의 가운데를 맞춘다 */
@@ -242,3 +242,7 @@ dialog::backdrop{opacity:0;transition:opacity .3s,overlay .34s allow-discrete,di
 /* 긴 화면 이동 */
 #ends{position:fixed;z-index:2;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));display:grid;gap:8px;opacity:0;visibility:hidden;transform:translateX(14px);transition:opacity .25s,transform .25s,visibility .25s}#ends.on{opacity:1;visibility:visible;transform:none}#ends [hidden]{display:none}
 nav.days{margin-top:18px}.days b{transition:background .2s,color .2s}
+/* e티켓: 두 손가락 확대 */
+dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:0}
+.tk{flex:1;min-height:0;margin:18px -24px 0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:light-dark(#e9e4da,#14170f);padding-bottom:env(safe-area-inset-bottom)}.tk:focus-visible{outline-offset:-3px}
+.tk>div:not(.sk){width:100%}.tk img{display:block;width:100%;max-width:none;margin-bottom:2%;background:#fff}.tk .sk{margin:0;height:100%;border-radius:0}
