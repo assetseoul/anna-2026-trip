@@ -240,7 +240,7 @@ function itemSheet(id) {
   const x = poolOf(id); if (!x) return; if (x.spot) return placeSheet(id);
   sheet(`<div class="full">${pic(id)}<button class="x" data-a="close" aria-label="닫기">${icon("x")}</button><div><p class="kick">${x.cityName}, ${KIND[x.kind][1]}</p><h2 lang="it">${esc(x.it)}</h2><p class="pin">${icon("pin")}${x.name}</p><p class="line">${x.line}</p></div></div>
   <div class="acts" style="margin-top:20px">${x.id === "francescana" && !T.demo ? `<span class="tag">5월 6일 12:30 예약 확정</span>` : addBtn(x)}</div><p class="story">${x.story}</p>
-  ${(x.more || []).map(([h, t]) => `<h2>${h}</h2><p class="story" style="margin-top:0">${t}</p>`).join("")}
+  ${(x.more || []).map(([h, t, ph]) => `<h2>${h}</h2>${ph ? `<div class="inpic">${pic(ph)}</div>` : ""}<p class="story" style="margin-top:0">${t}</p>${ph ? credit(ph) : ""}`).join("")}
   <h2>알아둘 점</h2>${x.know ? `<ul class="look">${x.know.map(k => `<li>${k}</li>`).join("")}</ul>` : `<p>${x.tip}</p><p class="mute" style="margin-top:8px">걸리는 시간 ${x.dur}</p>`}${x.addr ? acts({ addr: x.addr.includes(x.cityIt) ? x.addr : `${x.addr}, ${x.cityIt}` }) : ""}${credit(id)}`);
 }
 function addSheet(id, date, about) {

@@ -137,3 +137,4 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .ph{position:relative;isolation:isolate;flex:none;width:52px;height:64px;border-radius:12px;overflow:hidden}.ph .pic::after{display:none}
 .edit{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--link)}.edit svg{width:20px;height:20px}
 .ch .btn{flex:none;min-height:40px;font-size:15px}
+.inpic{position:relative;isolation:isolate;aspect-ratio:4/3;border-radius:18px;overflow:hidden;margin-bottom:12px}.inpic .pic::after{display:none}

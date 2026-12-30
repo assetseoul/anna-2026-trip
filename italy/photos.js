@@ -239,5 +239,113 @@ window.PHOTOS = {
   "by": "Javier Somoza",
   "lic": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "chianti": {
+  "page": "https://commons.wikimedia.org/wiki/File:Fiasco_di_vino_rosso_da_tavola_Monteriggioni.jpg",
+  "by": "giulio nepi",
+  "lic": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "fiesole": {
+  "page": "https://commons.wikimedia.org/wiki/File:FiesoleDec102023_15.jpg",
+  "by": "Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "borghese": {
+  "page": "https://commons.wikimedia.org/wiki/File:Bernini_Apollo_and_Daphne.jpg",
+  "by": "G41rn8",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "villab": {
+  "page": "https://commons.wikimedia.org/wiki/File:Tempio_di_Esculapio_a_Villa_Borghese_2.jpg",
+  "by": "Zavijavah",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "gianicolo": {
+  "page": "https://commons.wikimedia.org/wiki/File:Panorama_di_Roma_-_panoramio_(4).jpg",
+  "by": "Mister No",
+  "lic": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "boboli": {
+  "page": "https://commons.wikimedia.org/wiki/File:Jard%C3%ADn_de_B%C3%B3boli,_Florencia,_Italia,_2022-09-19,_DD_26.jpg",
+  "by": "Diego Delso",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "pelle": {
+  "page": "https://commons.wikimedia.org/wiki/File:Leather_working_tools_(DSC08329).jpg",
+  "by": "Trougnouf (Benoit Brummer), Les cuirs d'Agathe",
+  "lic": "CC BY 4.0",
+  "lu": "https://creativecommons.org/licenses/by/4.0"
+ },
+ "novella": {
+  "page": "https://commons.wikimedia.org/wiki/File:Farmacia_di_santa_maria_novella,_sala_dell%27antica_spezieria,_01.jpg",
+  "by": "Francesco Bini",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "mercato": {
+  "page": "https://commons.wikimedia.org/wiki/File:Mercato_centrale_di_san_lorenzo_01.jpg",
+  "by": "Sailko",
+  "lic": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "pitti": {
+  "page": "https://commons.wikimedia.org/wiki/File:Palazzo_Pitti_nel_tardo_pomeriggio.jpg",
+  "by": "Almaak",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "signoria": {
+  "page": "https://commons.wikimedia.org/wiki/File:Piazza_Signoria_-_Firenze.jpg",
+  "by": "Zolli",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "testaccio": {
+  "page": "https://commons.wikimedia.org/wiki/File:Testaccio_-_nuovo_mercato_P1040531.JPG",
+  "by": "Lalupa",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "aventino": {
+  "page": "https://commons.wikimedia.org/wiki/File:Dal_giardino_degli_aranci_-_tutta_roma.JPG",
+  "by": "user:Lalupa",
+  "lic": "Public domain",
+  "lu": ""
+ },
+ "miniato": {
+  "page": "https://commons.wikimedia.org/wiki/File:San_Miniato_al_Monte,_exterior,_Florencia,_Italia,_2019_01_cropped.jpg",
+  "by": "Benjamín Núñez González",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "trastevere": {
+  "page": "https://commons.wikimedia.org/wiki/File:Santa_Maria_in_Trastevere_fountain.jpg",
+  "by": "Jensens",
+  "lic": "Public domain",
+  "lu": ""
+ },
+ "francescana": {
+  "page": "https://commons.wikimedia.org/wiki/File:Osteria_Francescana_IMG_2689_(23507139000).jpg",
+  "by": "City Foodsters",
+  "lic": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "francescana2": {
+  "page": "https://commons.wikimedia.org/wiki/File:Five_Ages,_Textures_and_Temperatures_of_Parmigiano_Reggiano_at_Osteria_Francescana_(15933341629).jpg",
+  "by": "advencap from San Francisco, USA",
+  "lic": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "modena": {
+  "page": "https://commons.wikimedia.org/wiki/File:Modena_Cathedral_Duomo_Exterior.jpg",
+  "by": "Chris Olszewski",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
  }
 };
