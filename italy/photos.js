@@ -461,5 +461,59 @@ window.PHOTOS = {
   "by": "Dimitris Kamaras from Athens, Greece",
   "lic": "CC BY 2.0",
   "lu": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "verona": {
+  "page": "https://commons.wikimedia.org/wiki/File:Arena-XE3F2406a.jpg",
+  "by": "Claconvr",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "sanmarco": {
+  "page": "https://commons.wikimedia.org/wiki/File:Venezia_Basilica_di_San_Marco_Fassade_2.jpg",
+  "by": "Zairon",
+  "lic": "Public domain",
+  "lu": ""
+ },
+ "ducale": {
+  "page": "https://commons.wikimedia.org/wiki/File:(Venice)_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg",
+  "by": "Didier Descouens",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "rialto": {
+  "page": "https://commons.wikimedia.org/wiki/File:Rialto_2025_4.jpg",
+  "by": "kallerna",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "burano": {
+  "page": "https://commons.wikimedia.org/wiki/File:Burano_Venice_17.jpg",
+  "by": "kallerna",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "giulietta": {
+  "page": "https://commons.wikimedia.org/wiki/File:Balcone_di_Giulietta_a_Verona.jpg",
+  "by": "Didier Descouens",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "erbe": {
+  "page": "https://commons.wikimedia.org/wiki/File:Piazza_delle_Erbe_(Verona).jpg",
+  "by": "Didier Descouens",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "gondola": {
+  "page": "https://commons.wikimedia.org/wiki/File:Venice_Gondola_Grand_Canal.jpg",
+  "by": "Saffron Blaze",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "cicchetti": {
+  "page": "https://commons.wikimedia.org/wiki/File:Cicchetti_Venezia_(1).jpg",
+  "by": "Benreis",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
  }
 };

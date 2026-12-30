@@ -256,7 +256,7 @@ function placeSheet(id, arrived) {
 
 /* ── 명소: 볼거리, 먹을거리, 할 거리, 산책, 근교를 한 메뉴에 모은다. 담으면 내 스케줄로 간다 ── */
 const KIND = { see: ["see", "See", "볼거리"], eat: ["food", "Eat", "먹을거리"], do: ["star", "Do", "할 거리"], walk: ["foot", "Walk", "산책"], trip: ["route", "Trip", "근교"] };
-const ROUTE = ["roma", "firenze", "bologna", "modena", "milano"];
+const ROUTE = ["roma", "firenze", "bologna", "modena", "milano", "verona", "venezia"];
 const mix = l => { const n = {}; return l.map(x => [n[x.kind] = (n[x.kind] || 0) + 1, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }; // 종류를 번갈아 섞는다
 let lastCity = "";
 const poolOf = id => POOL.find(x => x.id === id);
@@ -383,7 +383,7 @@ const V = {
     ${near?.length ? `<div class="ch"><h2>내 주변</h2></div><div class="rail">${near.map(card).join("")}</div>` : ""}
     <div class="wrap"><div class="seg big">${cs.map(k => `<button data-a="go" data-to="spots/${k}" aria-pressed="${k === c}">${window.TODO.find(x => x.city === k).cityName}</button>`).join("")}</div>
     <div class="seg sm" lang="en"><button data-a="go" data-to="spots/${c}" aria-pressed="${!one}">All</button>${kinds.map(([k, v]) => `<button data-a="go" data-to="spots/${c}.${k}" aria-pressed="${k === kind}">${icon(v[0])}${v[1]}</button>`).join("")}</div>
-    ${one ? `<div class="dg">${l.filter(x => x.kind === kind).map(dcard).join("")}</div>` : ""}</div>
+    ${T.maybe?.[c] ? `<p class="mute" style="margin-top:20px">${T.maybe[c]}</p>` : ""}${one ? `<div class="dg">${l.filter(x => x.kind === kind).map(dcard).join("")}</div>` : ""}</div>
     ${one ? "" : kinds.map(([k, v]) => { const g = l.filter(x => x.kind === k); return `<div class="ch"><h2>${v[2]} <span class="mute num">${g.length}</span></h2>${g.length > 2 ? `<button class="more" data-a="go" data-to="spots/${c}.${k}">모두 보기</button>` : ""}</div><div class="rail small3">${g.map(dcard).join("")}</div>`; }).join("")}
     <p class="small mute wrap" style="margin-top:32px">${L.length}곳 중 ${L.filter(p => f[p.id]).length}곳을 다녀왔습니다. 도착 확인은 앱을 열어 둔 동안에만 되고, 위치는 이 기기 밖으로 보내지 않습니다.</p>`;
   },
@@ -637,6 +637,7 @@ function render() {
   const cur = TABS.some(t => t[0] === v) ? v : "more";
   $("tabs").innerHTML = TABS.map(t => `<button data-a="go" data-to="${t[0]}"${t[0] === cur ? ' aria-current="page"' : ""}>${icon(t[1])}${t[2]}</button>`).join("");
   lazy(); spy();
+  $("app").querySelectorAll(".seg [aria-pressed=true]").forEach(b => { const s = b.parentElement, x = b.getBoundingClientRect(), y = s.getBoundingClientRect(); s.scrollLeft += x.left + x.width / 2 - y.left - y.width / 2; }); // 고른 도시가 화면 밖에 숨지 않게
   if (sel) $("app").querySelector(sel)?.focus({ preventScroll: true });
 }
 function bar() { const m = [!navigator.onLine && "오프라인이에요. 저장된 내용을 보여주고 있어요.", T.demo && "예시 화면이에요. 실제 계획이 아니에요."].filter(Boolean); $("bar").textContent = m.join(" "); $("bar").hidden = !m.length; }

@@ -28,6 +28,11 @@ window.TRIP = {
     { id: "modena", name: "모데나", it: "Modena", lat: 44.65, lon: 10.93, photo: "modena" },
     { id: "milan", name: "밀라노", it: "Milano", lat: 45.46, lon: 9.19 }
   ],
+  /* 갈 수도 있는 도시: 명소 메뉴에서 도시 이름 아래에 보여줄 말 */
+  maybe: {
+    verona: "아직 정하지 않은 도시입니다. 밀라노에서 기차로 1시간 15분쯤 걸리고, 6일에 모데나에서 밀라노로 가는 길에 들를 수도 있습니다.",
+    venezia: "아직 정하지 않은 도시입니다. 피렌체에서는 기차로 2시간 15분쯤, 밀라노에서는 2시간 30분쯤 걸립니다. 하루만 다녀오는 사람은 날짜에 따라 미리 입장 등록을 하고 요금을 내야 하니, 가기로 하면 먼저 확인하세요."
+  },
   days: [
     { date: "2027-05-01", city: "rome", title: "로마로 모이는 날", note: "인천에서 다섯 명, 도쿄에서 규식. 로마 공항 T3에 15분 차이로 도착합니다.", events: [
       { id: "f-ke706", book: "b-ke931", time: "09:20", tz: "Asia/Tokyo", type: "flight", title: "나리타 출발, 인천 경유", it: "KE706", who: ["규식"], note: "나리타 T1 출발, 인천 T2 11:45 도착. 환승 1시간 35분" },
@@ -41,17 +46,17 @@ window.TRIP = {
     { date: "2027-05-04", city: "florence", title: "로마에서 피렌체로", note: "오전에 기차로 옮기고 오후부터 피렌체를 봅니다.", events: [
       { id: "t-rofi", book: "b-rofi", time: "10:00", about: "오전", type: "train", title: "로마에서 피렌체로 이동", it: "Roma Termini – Firenze S. M. Novella", addr: "Roma Termini", note: "고속열차로 1시간 30분쯤. 열차 시간은 아직 정하지 않았습니다" }
     ] },
-    { date: "2027-05-05", city: "florence", title: "피렌체에서 온종일", events: [] },
-    { date: "2027-05-06", city: "modena", also: ["Bologna", "Milano"], title: "모데나에서\u00a0점심, 밀라노로", events: [
+    { date: "2027-05-05", city: "florence", also: ["Venezia"], title: "피렌체에서 온종일", events: [] },
+    { date: "2027-05-06", city: "modena", also: ["Bologna", "Milano", "Verona"], title: "모데나에서\u00a0점심, 밀라노로", events: [
       { id: "t-fimo", book: "b-car", time: "09:30", about: "오전", type: "car", title: "피렌체에서 모데나로 이동", it: "Firenze – Modena", addr: "Via Stella 22, 41121 Modena", note: "전세 차량으로 2시간쯤. 바로 가면 9시 30분쯤, 볼로냐에 들르면 8시쯤 출발하세요" },
       { id: "x-bologna", time: "09:31", about: "선택", type: "walk", title: "볼로냐 잠깐 들르기", it: "Piazza Maggiore, Bologna", addr: "Piazza Maggiore, Bologna", note: "갈 수도 있는 일정. 8시쯤 피렌체에서 출발하면 볼로냐에서 1시간쯤 걷고 점심에 맞출 수 있습니다" },
       { id: "l-franc", book: "b-franc", time: "12:30", type: "food", title: "오스테리아 프란체스카나 점심", it: "Osteria Francescana", addr: "Osteria Francescana, Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/", todo: "francescana", note: "예약 확정" },
       { id: "t-momi", book: "b-car", time: "16:30", about: "오후", type: "car", title: "모데나에서 밀라노로 이동", it: "Modena – Milano", addr: "Milano", note: "전세 차량으로 2시간 30분쯤. 출발 시각은 아직 정하지 않았습니다" }
     ] },
-    { date: "2027-05-07", city: "milan", title: "규식, 영은 먼저 출발", events: [
+    { date: "2027-05-07", city: "milan", also: ["Verona", "Venezia"], title: "규식, 영은 먼저 출발", events: [
       { id: "f-ke928-07", book: "b-ke928-07", time: "22:00", type: "flight", title: "밀라노 출발, 인천 경유 도쿄행", it: "KE928, Malpensa T1", addr: "Aeroporto di Milano Malpensa, Terminal 1", who: ["규식", "영은"], note: "인천 T2에 다음 날 16:35 도착" }
     ] },
-    { date: "2027-05-08", city: "milan", title: "이탈리아 마지막 날", events: [
+    { date: "2027-05-08", city: "milan", also: ["Verona", "Venezia"], title: "이탈리아 마지막 날", events: [
       { id: "a-ke928-07", book: "b-ke928-07", time: "16:35", tz: "Asia/Seoul", type: "flight", title: "인천 도착, 환승", it: "KE928", who: ["규식", "영은"], note: "인천 T2. 환승 1시간 55분" },
       { id: "f-ke717", book: "b-ke928-07", time: "18:30", tz: "Asia/Seoul", type: "flight", title: "인천 출발", it: "KE717", who: ["규식", "영은"], note: "인천 T2 출발, 나리타 T1 21:00 도착" },
       { id: "f-ke928-08", book: "b-ke928-08", time: "22:00", type: "flight", title: "밀라노 출발", it: "KE928, Malpensa T1", addr: "Aeroporto di Milano Malpensa, Terminal 1", who: ["세원", "영학", "영심", "인현"], note: "인천 T2에 다음 날 16:35 도착" }
