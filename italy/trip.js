@@ -57,8 +57,8 @@ window.TRIP = {
       { id: "f-ke928-07", book: "b-ke928-07", time: "22:00", type: "flight", title: "밀라노 출발, 인천 경유 도쿄행", it: "KE928, Malpensa T1", addr: "Aeroporto di Milano Malpensa, Terminal 1", who: ["규식", "영은"], note: "인천 T2에 다음 날 16:35 도착" }
     ] },
     { date: "2027-05-08", city: "milan", also: ["Verona", "Venezia"], title: "이탈리아 마지막 날", events: [
-      { id: "a-ke928-07", book: "b-ke928-07", time: "16:35", tz: "Asia/Seoul", type: "flight", title: "인천 도착, 환승", it: "KE928", who: ["규식", "영은"], note: "인천 T2. 환승 1시간 55분" },
-      { id: "f-ke717", book: "b-ke928-07", time: "18:30", tz: "Asia/Seoul", type: "flight", title: "인천 출발", it: "KE717", who: ["규식", "영은"], note: "인천 T2 출발, 나리타 T1 21:00 도착" },
+      { id: "a-ke928-07", book: "b-ke928-07", time: "16:35", tz: "Asia/Seoul", type: "flight", title: "인천 도착, 환승", it: "KE928", who: ["규식", "영은"], note: "인천 T2. 환승 3시간 55분" },
+      { id: "f-ke717", book: "b-ke928-07", time: "20:30", tz: "Asia/Seoul", type: "flight", title: "인천 출발", it: "KE751", who: ["규식", "영은"], note: "인천 T2 출발, 하네다 T3 22:50 도착" },
       { id: "f-ke928-08", book: "b-ke928-08", time: "22:00", type: "flight", title: "밀라노 출발", it: "KE928, Malpensa T1", addr: "Aeroporto di Milano Malpensa, Terminal 1", who: ["세원", "영학", "영심", "인현"], note: "인천 T2에 다음 날 16:35 도착" }
     ] },
     { date: "2027-05-09", title: "집으로", events: [
@@ -83,15 +83,15 @@ window.TRIP = {
     { id: "b-tw405", tickets: [{ who: "세원", pages: ["tw405-sewon-1"] }, { who: "영학", pages: ["tw405-younghak-1"] }, { who: "영심", pages: ["tw405-youngsim-1"] }, { who: "인현", pages: ["tw405-inhyun-1"] }, { who: "영은", pages: ["tw405-youngeun-1"] }], kind: "flight", title: "인천 – 로마 TW405", when: "5월 1일 12:40 – 19:15", status: "확정", 
       flight: { air: "트리니티항공", cabin: "일반석", bag: "1인 23kg", seats: [["세원", "7E"], ["영학", "7F"], ["영은", "13D"], ["영심", "13E"], ["인현", "13F"]],
         legs: [{ no: "TW405", from: ["ICN", "인천", "T1"], to: ["FCO", "로마", "T3"], dep: ["2027-05-01", "12:40"], arr: ["2027-05-01", "19:15"], dur: "13시간 35분" }] } },
-    { id: "b-ke931", tickets: [{ who: "규식", pages: ["ke-gyusik-1", "ke-gyusik-2"] }], kind: "flight", title: "도쿄 – 인천 – 로마 KE706, KE931", when: "5월 1일 09:20 – 19:30", status: "확정", 
+    { id: "b-ke931", tickets: [{ who: "규식", pages: ["ke-gyusik-b1", "ke-gyusik-b2"] }], kind: "flight", title: "도쿄 – 인천 – 로마 KE706, KE931", when: "5월 1일 09:20 – 19:30", status: "확정", 
       flight: { air: "대한항공", cabin: "일반석", bag: "1개", seats: [["규식", ""]],
         legs: [{ no: "KE706", from: ["NRT", "나리타", "T1"], to: ["ICN", "인천", "T2"], dep: ["2027-05-01", "09:20"], arr: ["2027-05-01", "11:45"], dur: "2시간 25분", stop: "인천에서 환승 1시간 35분" },
           { no: "KE931", from: ["ICN", "인천", "T2"], to: ["FCO", "로마", "T3"], dep: ["2027-05-01", "13:20"], arr: ["2027-05-01", "19:30"], dur: "13시간 10분" }] } },
-    { id: "b-ke928-07", tickets: [{ who: "규식", pages: ["ke-gyusik-1", "ke-gyusik-2"] }, { who: "영은", pages: ["ke928-youngeun-1", "ke928-youngeun-2"] }], kind: "flight", title: "밀라노 – 인천 – 도쿄 KE928, KE717", when: "5월 7일 22:00 – 8일 21:00", status: "확정", 
+    { id: "b-ke928-07", tickets: [{ who: "규식", pages: ["ke-gyusik-b1", "ke-gyusik-b2"] }, { who: "영은", pages: ["ke928-youngeun-b1", "ke928-youngeun-b2"] }], kind: "flight", title: "밀라노 – 인천 – 도쿄 KE928, KE751", when: "5월 7일 22:00 – 8일 22:50", status: "확정", 
       flight: { air: "대한항공", cabin: "일반석", bag: "1개", note: "영은의 짐은 도쿄까지 연결됩니다.", seats: [["규식", ""], ["영은", ""]],
-        legs: [{ no: "KE928", from: ["MXP", "밀라노", "T1"], to: ["ICN", "인천", "T2"], dep: ["2027-05-07", "22:00"], arr: ["2027-05-08", "16:35"], dur: "11시간 35분", stop: "인천에서 환승 1시간 55분" },
-          { no: "KE717", from: ["ICN", "인천", "T2"], to: ["NRT", "나리타", "T1"], dep: ["2027-05-08", "18:30"], arr: ["2027-05-08", "21:00"], dur: "2시간 30분" }] } },
-    { id: "b-ke928-08", tickets: [{ who: "세원", pages: ["ke928-sewon-1"] }], kind: "flight", title: "밀라노 – 인천 KE928", when: "5월 8일 22:00 – 9일 16:35", status: "확정", 
+        legs: [{ no: "KE928", from: ["MXP", "밀라노", "T1"], to: ["ICN", "인천", "T2"], dep: ["2027-05-07", "22:00"], arr: ["2027-05-08", "16:35"], dur: "11시간 35분", stop: "인천에서 환승 3시간 55분" },
+          { no: "KE751", from: ["ICN", "인천", "T2"], to: ["HND", "하네다", "T3"], dep: ["2027-05-08", "20:30"], arr: ["2027-05-08", "22:50"], dur: "2시간 20분" }] } },
+    { id: "b-ke928-08", tickets: [{ who: "세원", pages: ["ke928-sewon-1"] }, { who: "영심", pages: ["ke928-youngsim-1"] }, { who: "영학", pages: ["ke928-younghak-1"] }, { who: "인현", pages: ["ke928-inhyun-1"] }], kind: "flight", title: "밀라노 – 인천 KE928", when: "5월 8일 22:00 – 9일 16:35", status: "확정", 
       flight: { air: "대한항공", cabin: "일반석", bag: "1개", seats: [["세원", "31A"], ["영학", "31B"], ["인현", "31H"], ["영심", "31J"]],
         legs: [{ no: "KE928", from: ["MXP", "밀라노", "T1"], to: ["ICN", "인천", "T2"], dep: ["2027-05-08", "22:00"], arr: ["2027-05-09", "16:35"], dur: "11시간 35분" }] } }
   ],
