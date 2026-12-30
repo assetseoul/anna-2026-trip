@@ -1,6 +1,6 @@
 /* 저장소 루트에 있어야 italy_2027.html 을 맡을 수 있다. 다른 앱에는 관여하지 않는다.
    온라인이면 항상 새 파일을 받고, 연결이 없거나 4초 넘게 걸리면 저장해 둔 파일을 쓴다. */
-const CACHE = "italy-2027-v2";
+const CACHE = "italy-2027-v3";
 const FILES = ["italy_2027.html", "italy/app.css", "italy/trip.js", "italy/demo.js", "italy/guide.js", "italy/places.js", "italy/photos.js", "italy/photos/hero.jpg", "italy/core.js",
   "italy/app.js", "italy/manifest.webmanifest", "italy/icon-192.png", "fonts/PretendardVariable-subset.woff2",
   "fonts/Ronzino-Regular.woff2", "fonts/Ronzino-Medium.woff2", "fonts/Ronzino-Bold.woff2"];

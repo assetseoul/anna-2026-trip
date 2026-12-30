@@ -73,14 +73,14 @@ window.PHOTOS = {
   "lu": "https://creativecommons.org/licenses/by-sa/3.0"
  },
  "michelangelo": {
-  "page": "https://commons.wikimedia.org/wiki/File:Florence_Collage.png",
-  "by": "Rémy Lee",
-  "lic": "CC BY-SA 4.0",
-  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+  "page": "https://commons.wikimedia.org/wiki/File:Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg",
+  "by": "Gary Campbell-Hall",
+  "lic": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0"
  },
  "foro": {
   "page": "https://commons.wikimedia.org/wiki/File:Foro_Romano_Musei_Capitolini_Roma.jpg",
-  "by": "Wolfgang Moroder. Feel free to use my photos, but please men",
+  "by": "Wolfgang Moroder",
   "lic": "CC BY-SA 3.0",
   "lu": "https://creativecommons.org/licenses/by-sa/3.0"
  },
@@ -161,5 +161,41 @@ window.PHOTOS = {
   "by": "Luca Casartelli",
   "lic": "CC BY-SA 2.0",
   "lu": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "siena": {
+  "page": "https://commons.wikimedia.org/wiki/File:Siena5.jpg",
+  "by": "Ricardo André Frantz (User:Tetraktys)",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "sistina": {
+  "page": "https://commons.wikimedia.org/wiki/File:Sistina-interno.jpg",
+  "by": "Snowdog",
+  "lic": "CC BY-SA 3.0",
+  "lu": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "cenacolo": {
+  "page": "https://commons.wikimedia.org/wiki/File:The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
+  "by": "Leonardo da Vinci",
+  "lic": "Public domain",
+  "lu": ""
+ },
+ "trevi": {
+  "page": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain_-_Roma_cropped.jpg",
+  "by": "NikonZ7II",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "sanmarco": {
+  "page": "https://commons.wikimedia.org/wiki/File:Venezia_Basilica_di_San_Marco_Fassade_2.jpg",
+  "by": "Zairon",
+  "lic": "Public domain",
+  "lu": ""
+ },
+ "vernazza": {
+  "page": "https://commons.wikimedia.org/wiki/File:Vernazza_and_the_sea,_Cinque_Terre,_Italy.jpg",
+  "by": "Flickr 150594450@N07",
+  "lic": "CC BY 2.0",
+  "lu": "https://creativecommons.org/licenses/by/2.0"
  }
 };
