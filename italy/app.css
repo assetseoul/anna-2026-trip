@@ -49,7 +49,6 @@ a{color:var(--link)}
 .row>.grow{flex:1}.row>svg.i{flex:none;width:24px;height:24px;color:var(--link);margin-top:1px}
 .i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .time{flex:none;width:52px;font-weight:700;font-variant-numeric:tabular-nums}
-.done h3{text-decoration:line-through;color:var(--mute)}
 .box{flex:none;width:26px;height:26px;border:1.5px solid var(--mute);border-radius:50%;display:grid;place-items:center;color:transparent}
 [aria-pressed=true] .box,[aria-checked=true] .box{background:var(--btn);border-color:var(--btn);color:var(--onbtn)}
 .box svg{width:16px;height:16px;stroke-width:2.4}
@@ -240,10 +239,10 @@ dialog::backdrop{opacity:0;transition:opacity .3s,overlay .34s allow-discrete,di
 .seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:24px;padding-top:22px;border-top:1px dashed var(--line)}.pass dt{font-size:14px;color:var(--mute)}.seats dd{font-size:20px;font-weight:600}.seats dd.mute{font-size:15px;font-weight:500;line-height:30px}
 .kv{display:grid;gap:10px;margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}.kv div{display:flex;justify-content:space-between}.kv dd{font-weight:600}
 /* 긴 화면 이동 */
-#ends{position:fixed;z-index:2;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));display:grid;gap:8px;opacity:0;visibility:hidden;transform:translateX(14px);transition:opacity .25s,transform .25s,visibility .25s}#ends.on{opacity:1;visibility:visible;transform:none}#ends [hidden]{display:none}
 nav.days{margin-top:18px}.days b{transition:background .2s,color .2s}
 /* e티켓: 두 손가락 확대 */
 dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:0}
 .tk{flex:1;min-height:0;margin:18px -24px 0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:light-dark(#e9e4da,#14170f);padding-bottom:env(safe-area-inset-bottom)}.tk:focus-visible{outline-offset:-3px}
 .tk>div:not(.sk){width:100%}.tk img{display:block;width:100%;max-width:none;margin-bottom:2%;background:#fff}.tk .sk{margin:0;height:100%;border-radius:0}
 .who{display:flex;gap:12px;align-items:center;min-height:44px;margin:-10px 0;color:inherit;font:inherit}.who b{font-weight:600;color:var(--link)}
+.past{opacity:.45}
