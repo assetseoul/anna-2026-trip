@@ -5,7 +5,7 @@
    members  ["이름", ...]
    cities   {id, name, it, lat, lon}
    days     {date:"YYYY-MM-DD", city:"rome", title, note, events:[...]}  city가 미정이면 생략
-   events   {id, time:"HH:MM", tz:"Asia/Seoul"|"Asia/Tokyo"(이탈리아 시각이 아닐 때만), type, title, it, addr, phone, url, note, status, place, who:["이름"](일부만 해당할 때), book(예약 id, e티켓 버튼)}
+   events   {id, time:"HH:MM", tz:"Asia/Seoul"|"Asia/Tokyo"(이탈리아 시각이 아닐 때만), type, title, it, addr, phone, url, note, status, place, who:["이름"](일부만 해당할 때), book(예약 id, e티켓 버튼), about:"오전"(시간 미정일 때 time 대신 보여줄 말), todo(골라 담기 카드 id)}
             type: flight train car stay food sight shop walk rest
    bookings {id, kind:"flight|stay|train|car|ticket|food", title, when, detail, status:"확정|대기|필요",
              deadline:{date, label}, addr, phone, url}
@@ -22,6 +22,8 @@ window.TRIP = {
   members: ["세원", "영학", "영심", "인현", "영은", "규식"],
   cities: [
     { id: "rome", name: "로마", it: "Roma", lat: 41.9, lon: 12.5 },
+    { id: "florence", name: "피렌체", it: "Firenze", lat: 43.77, lon: 11.26 },
+    { id: "modena", name: "모데나", it: "Modena", lat: 44.65, lon: 10.93, photo: "modena" },
     { id: "milan", name: "밀라노", it: "Milano", lat: 45.46, lon: 9.19 }
   ],
   days: [
@@ -32,11 +34,18 @@ window.TRIP = {
       { id: "a-tw405", book: "b-tw405", time: "19:15", type: "flight", title: "로마 도착", it: "TW405, Fiumicino T3", addr: "Aeroporto di Roma Fiumicino, Terminal 3", who: ["세원", "영학", "영심", "인현", "영은"] },
       { id: "a-ke931", book: "b-ke931", time: "19:30", type: "flight", title: "로마 도착", it: "KE931, Fiumicino T3", addr: "Aeroporto di Roma Fiumicino, Terminal 3", who: ["규식"] }
     ] },
-    { date: "2027-05-02", title: "일정 정하는 중", events: [] },
-    { date: "2027-05-03", title: "일정 정하는 중", events: [] },
-    { date: "2027-05-04", title: "일정 정하는 중", events: [] },
-    { date: "2027-05-05", title: "일정 정하는 중", events: [] },
-    { date: "2027-05-06", title: "일정 정하는 중", events: [] },
+    { date: "2027-05-02", city: "rome", title: "로마 첫 번째 하루", note: "5월 첫 일요일이라 콜로세오 같은 국립 유적은 무료입장일이고, 예약을 받지 않아 줄이 깁니다. 바티칸 미술관은 쉽니다.", events: [] },
+    { date: "2027-05-03", city: "rome", title: "로마 두 번째 하루", note: "월요일입니다. 보르게세 미술관은 쉬고 바티칸 미술관은 엽니다.", events: [] },
+    { date: "2027-05-04", city: "florence", title: "로마에서 피렌체로", note: "오전에 기차로 옮기고 오후부터 피렌체를 봅니다.", events: [
+      { id: "t-rofi", book: "b-rofi", time: "10:00", about: "오전", type: "train", title: "로마에서 피렌체로 이동", it: "Roma Termini – Firenze S. M. Novella", addr: "Roma Termini", note: "고속열차로 1시간 30분쯤. 열차 시간은 아직 정하지 않았습니다" }
+    ] },
+    { date: "2027-05-05", city: "florence", title: "피렌체에서 온종일", events: [] },
+    { date: "2027-05-06", city: "modena", title: "모데나에서 점심, 밀라노로", note: "12시 30분 점심에 맞춰 오전에 피렌체를 떠납니다.", events: [
+      { id: "t-fimo", book: "b-fimo", time: "09:30", about: "오전", type: "train", title: "피렌체에서 모데나로 이동", it: "Firenze S. M. Novella – Modena", addr: "Stazione di Firenze Santa Maria Novella", note: "볼로냐에서 한 번 갈아타고 1시간 30분쯤. 늦어도 10시에는 출발해야 여유가 있습니다" },
+      { id: "x-bologna", time: "09:31", about: "선택", type: "walk", title: "볼로냐 잠깐 들르기", it: "Piazza Maggiore, Bologna", addr: "Piazza Maggiore, Bologna", note: "생략해도 되는 일정. 들르려면 8시쯤 피렌체에서 출발하세요" },
+      { id: "l-franc", book: "b-franc", time: "12:30", type: "food", title: "오스테리아 프란체스카나 점심", it: "Osteria Francescana", addr: "Osteria Francescana, Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/", todo: "francescana", note: "예약 확정" },
+      { id: "t-momi", book: "b-momi", time: "16:30", about: "오후", type: "train", title: "모데나에서 밀라노로 이동", it: "Modena – Milano Centrale", addr: "Stazione di Modena", note: "2시간 안팎. 열차 시간은 아직 정하지 않았습니다" }
+    ] },
     { date: "2027-05-07", city: "milan", title: "규식, 영은 먼저 출발", events: [
       { id: "f-ke928-07", book: "b-ke928-07", time: "22:00", type: "flight", title: "밀라노 출발, 인천 경유 도쿄행", it: "KE928, Malpensa T1", addr: "Aeroporto di Milano Malpensa, Terminal 1", who: ["규식", "영은"], note: "인천 T2에 다음 날 16:35 도착" }
     ] },
@@ -50,6 +59,10 @@ window.TRIP = {
     ] }
   ],
   bookings: [
+    { id: "b-franc", todo: "francescana", kind: "food", title: "오스테리아 프란체스카나", when: "5월 6일 목요일 12:30", status: "확정", detail: "모데나. 마시모 보투라 셰프의 미슐랭 3스타 식당", addr: "Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/" },
+    { id: "b-rofi", kind: "train", title: "로마 – 피렌체 기차", when: "5월 4일 오전", status: "필요", detail: "고속열차는 일찍 살수록 자리를 고르기 좋습니다." },
+    { id: "b-fimo", kind: "train", title: "피렌체 – 모데나 기차", when: "5월 6일 오전", status: "필요", detail: "볼로냐에서 갈아탑니다. 12시 30분 점심에 맞춰 11시 30분까지는 모데나에 도착하는 열차를 고르세요." },
+    { id: "b-momi", kind: "train", title: "모데나 – 밀라노 기차", when: "5월 6일 오후", status: "필요", detail: "점심이 길어질 수 있으니 여유 있는 시간으로 고르세요." },
     { id: "b-tw405", tickets: [{ who: "세원", pages: ["tw405-sewon-1"] }, { who: "영학", pages: ["tw405-younghak-1"] }, { who: "영심", pages: ["tw405-youngsim-1"] }, { who: "인현", pages: ["tw405-inhyun-1"] }, { who: "영은", pages: ["tw405-youngeun-1"] }], kind: "flight", title: "인천 – 로마 TW405", when: "5월 1일 12:40 – 19:15", status: "확정", detail: "세원 7E, 영학 7F, 영은 13D, 영심 13E, 인현 13F. 트리니티항공 일반석, 위탁수하물 1인 23kg" },
     { id: "b-ke931", tickets: [{ who: "규식", pages: ["ke-gyusik-1", "ke-gyusik-2"] }], kind: "flight", title: "도쿄 – 인천 – 로마 KE706, KE931", when: "5월 1일 09:20 – 19:30", status: "확정", detail: "규식. 대한항공 일반석, 위탁수하물 1개. 정리한 시점에 좌석 미지정" },
     { id: "b-ke928-07", tickets: [{ who: "규식", pages: ["ke-gyusik-1", "ke-gyusik-2"] }, { who: "영은", pages: ["ke928-youngeun-1", "ke928-youngeun-2"] }], kind: "flight", title: "밀라노 – 인천 – 도쿄 KE928, KE717", when: "5월 7일 22:00 – 8일 21:00", status: "확정", detail: "규식, 영은. 대한항공 일반석, 위탁수하물 1개. 영은은 짐이 도쿄까지 연결됩니다. 정리한 시점에 두 사람 모두 좌석 미지정" },

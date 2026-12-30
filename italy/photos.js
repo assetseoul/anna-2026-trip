@@ -1,4 +1,4 @@
-/* 명소 사진의 출처. 모두 위키미디어 공용의 자유 이용 사진이며 크기를 줄이고 세로로 잘랐다 */
+/* 사진의 출처. 모두 위키미디어 공용의 자유 이용 사진이며 크기를 줄이고 세로로 잘랐다 */
 window.PHOTOS = {
  "ducale": {
   "page": "https://commons.wikimedia.org/wiki/File:(Venice)_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg",
@@ -197,5 +197,47 @@ window.PHOTOS = {
   "by": "Flickr 150594450@N07",
   "lic": "CC BY 2.0",
   "lu": "https://creativecommons.org/licenses/by/2.0"
+ },
+ "campidoglio": {
+  "page": "https://commons.wikimedia.org/wiki/File:0_Cordonata_-_Dioscuri_-_Palazzo_Senatorio.JPG",
+  "by": "Jean-Pol GRANDMONT",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "appia": {
+  "page": "https://commons.wikimedia.org/wiki/File:Appian_Way.jpg",
+  "by": "Livioandronico2013",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "croce": {
+  "page": "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_de_la_Santa_Cruz,_Florencia,_Italia,_2022-09-18,_DD_95.jpg",
+  "by": "Diego Delso",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "bistecca": {
+  "page": "https://commons.wikimedia.org/wiki/File:Bistecca_alla_fiorentina-01.jpg",
+  "by": "mike packard",
+  "lic": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "campo": {
+  "page": "https://commons.wikimedia.org/wiki/File:Campo_dei_Fiori.jpg",
+  "by": "Myrabella",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "gelato": {
+  "page": "https://commons.wikimedia.org/wiki/File:Delicious_Gelato_on_display.jpg",
+  "by": "EquipmentAndConcepts",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "carbonara": {
+  "page": "https://commons.wikimedia.org/wiki/File:Espaguetis_carbonara.jpg",
+  "by": "Javier Somoza",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
  }
 };
