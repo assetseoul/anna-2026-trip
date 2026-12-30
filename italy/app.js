@@ -32,7 +32,12 @@ const P = {
   all: () => P.run("readonly", s => s.getAll()), put: v => P.run("readwrite", s => s.put(v, v.id)), del: k => P.run("readwrite", s => s.delete(k))
 };
 
-const members = () => T.members.length ? T.members : S.get("members", []);
+/* 사람 이름은 어디서나 가나다 순으로 보여준다 */
+const ganada = (a, b) => a.localeCompare(b, "ko");
+T.members.sort(ganada);
+T.days.forEach(d => d.events.forEach(e => e.who?.sort(ganada)));
+T.bookings.forEach(b => { b.tickets?.sort((x, y) => ganada(x.who, y.who)); b.flight?.seats.sort((x, y) => ganada(x[0], y[0])); });
+const members = () => T.members.length ? T.members : S.get("members", []).sort(ganada);
 const allEvents = () => T.days.flatMap(d => d.events.map(e => ({ ...e, date: d.date, day: d })));
 const cityOf = id => T.cities.find(c => c.id === id);
 const today = () => C.nowIn(T.tz).date;
@@ -382,7 +387,7 @@ const V = {
     <p class="small mute" style="margin-top:18px">내 스케줄은 이 기기에만 저장됩니다. 항공편과 함께 가는 일정은 자동으로 보입니다.</p></div>`;
   },
   album(arg) {
-    const who = [...new Set(album.map(a => a.by))], l = arg ? album.filter(a => a.by === arg) : album;
+    const who = [...new Set(album.map(a => a.by))].sort(ganada), l = arg ? album.filter(a => a.by === arg) : album;
     const groups = []; l.forEach(a => { const k = new Date(a.at).toDateString(); if (groups.at(-1)?.k !== k) groups.push({ k, d: new Date(a.at), l: [] }); groups.at(-1).l.push(a); });
     return top("앨범", album.length ? `가족 사진 ${album.length}장` : "", `<button class="rb soft" data-a="upload" aria-label="사진 올리기">${icon("plus")}</button>`) + `<div class="wrap">
     ${who.length > 1 ? `<div class="seg"><button data-a="go" data-to="album" aria-pressed="${!arg}">모두</button>${who.map(w => `<button data-a="go" data-to="album/${esc(encodeURIComponent(w))}" aria-pressed="${w === arg}">${esc(w)}</button>`).join("")}</div>` : ""}
