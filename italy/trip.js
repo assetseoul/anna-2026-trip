@@ -8,7 +8,8 @@
    events   {id, time:"HH:MM", tz:"Asia/Seoul"|"Asia/Tokyo"(이탈리아 시각이 아닐 때만), type, title, it, addr, phone, url, note, status, place, who:["이름"](일부만 해당할 때), book(예약 id, e티켓 버튼), about:"오전"(시간 미정일 때 time 대신 보여줄 말), todo(골라 담기 카드 id)}
             type: flight train car stay food sight shop walk rest
    bookings {id, kind:"flight|stay|train|car|ticket|food", title, when, detail, status:"확정|대기|필요",
-             deadline:{date, label}, addr, phone, url}
+             deadline:{date, label}, addr, phone, url,
+             flight:{air, cabin, bag, note, seats:[[이름, 좌석 또는 ""]], legs:[{no, from:[공항, 도시, 터미널], to, dep:[날짜, 현지 시각], arr, dur, stop}]}}
    tips     {date(그날 화면에 뜬다), due(그때까지 챙길 일일 때), title, text}  꿀팁
    votes    {id, q, note, choices:[{id, title, note}]}
    place는 places.js의 명소 id. 적으면 일정에서 명소 카드로 이어진다.
@@ -42,10 +43,10 @@ window.TRIP = {
     ] },
     { date: "2027-05-05", city: "florence", title: "피렌체에서 온종일", events: [] },
     { date: "2027-05-06", city: "modena", title: "모데나에서\u00a0점심, 밀라노로", events: [
-      { id: "t-fimo", book: "b-fimo", time: "09:30", about: "오전", type: "train", title: "피렌체에서 모데나로 이동", it: "Firenze S. M. Novella – Modena", addr: "Stazione di Firenze Santa Maria Novella", note: "볼로냐에서 한 번 갈아타고 1시간 30분쯤. 늦어도 10시에는 출발해야 여유가 있습니다" },
+      { id: "t-fimo", book: "b-car", time: "09:30", about: "오전", type: "car", title: "피렌체에서 모데나로 이동", it: "Firenze – Modena", addr: "Via Stella 22, 41121 Modena", note: "전세 차량으로 2시간쯤. 9시 30분쯤 출발하면 여유가 있습니다" },
       { id: "x-bologna", time: "09:31", about: "선택", type: "walk", title: "볼로냐 잠깐 들르기", it: "Piazza Maggiore, Bologna", addr: "Piazza Maggiore, Bologna", note: "생략해도 되는 일정. 들르려면 8시쯤 피렌체에서 출발하세요" },
       { id: "l-franc", book: "b-franc", time: "12:30", type: "food", title: "오스테리아 프란체스카나 점심", it: "Osteria Francescana", addr: "Osteria Francescana, Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/", todo: "francescana", note: "예약 확정" },
-      { id: "t-momi", book: "b-momi", time: "16:30", about: "오후", type: "train", title: "모데나에서 밀라노로 이동", it: "Modena – Milano Centrale", addr: "Stazione di Modena", note: "2시간 안팎. 열차 시간은 아직 정하지 않았습니다" }
+      { id: "t-momi", book: "b-car", time: "16:30", about: "오후", type: "car", title: "모데나에서 밀라노로 이동", it: "Modena – Milano", addr: "Milano", note: "전세 차량으로 2시간 30분쯤. 출발 시각은 아직 정하지 않았습니다" }
     ] },
     { date: "2027-05-07", city: "milan", title: "규식, 영은 먼저 출발", events: [
       { id: "f-ke928-07", book: "b-ke928-07", time: "22:00", type: "flight", title: "밀라노 출발, 인천 경유 도쿄행", it: "KE928, Malpensa T1", addr: "Aeroporto di Milano Malpensa, Terminal 1", who: ["규식", "영은"], note: "인천 T2에 다음 날 16:35 도착" }
@@ -65,20 +66,29 @@ window.TRIP = {
     { date: "2027-05-03", title: "보르게세는 쉬는 날", text: "월요일에 쉬는 미술관이 많습니다. 바티칸 미술관은 엽니다." },
     { date: "2027-05-04", title: "기차표는 미리", text: "고속열차는 일찍 살수록 여섯 자리를 나란히 고르기 좋습니다." },
     { date: "2027-05-05", title: "우피치는 시간 예약", text: "우피치와 다비드상은 예약하면 긴 줄을 피할 수 있습니다." },
-    { date: "2027-05-06", title: "늦어도 10시에는 출발", text: "12시 30분 점심에 맞추려면 11시 30분까지 모데나에 도착해야 합니다." },
-    { date: "2027-05-06", title: "짐 맡길 곳 정하기", text: "큰 짐을 들고 이동하는 날입니다. 모데나에서 맡길 곳을 찾아 두세요." },
+    { date: "2027-05-06", title: "9시 30분쯤 출발", text: "모데나까지 차로 2시간쯤 걸립니다. 12시 30분 점심에 여유 있게 도착합니다." },
+    { date: "2027-05-06", title: "내릴 곳과 짐", text: "식당 앞에 차가 설 수 있는지, 식사하는 동안 짐을 차에 두어도 되는지 업체에 확인하세요." },
     { date: "2027-05-06", due: "2027-04-29", title: "못 먹는 음식 알리기", text: "오스테리아 프란체스카나에는 일주일 전까지 알려야 합니다." },
     { date: "2027-05-06", due: "2027-05-02", title: "카드 한도 확인", text: "식사 나흘 전, 식당을 예약한 카드에 보증 승인이 잡힙니다." }
   ],
   bookings: [
-    { id: "b-franc", todo: "francescana", kind: "food", title: "오스테리아 프란체스카나", when: "5월 6일 목요일 12:30", status: "확정", detail: "모데나. 마시모 보투라 셰프의 미슐랭 3스타 식당", addr: "Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/" },
+    { id: "b-franc", todo: "francescana", kind: "food", title: "오스테리아 프란체스카나", it: "Osteria Francescana", when: "5월 6일 목요일 12:30", status: "확정", detail: "모데나. 마시모 보투라 셰프의 미슐랭 3스타 식당", addr: "Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/" },
     { id: "b-rofi", kind: "train", title: "로마 – 피렌체 기차", when: "5월 4일 오전", status: "필요", detail: "고속열차는 일찍 살수록 자리를 고르기 좋습니다." },
-    { id: "b-fimo", kind: "train", title: "피렌체 – 모데나 기차", when: "5월 6일 오전", status: "필요", detail: "볼로냐에서 갈아탑니다. 12시 30분 점심에 맞춰 11시 30분까지는 모데나에 도착하는 열차를 고르세요." },
-    { id: "b-momi", kind: "train", title: "모데나 – 밀라노 기차", when: "5월 6일 오후", status: "필요", detail: "점심이 길어질 수 있으니 여유 있는 시간으로 고르세요." },
-    { id: "b-tw405", tickets: [{ who: "세원", pages: ["tw405-sewon-1"] }, { who: "영학", pages: ["tw405-younghak-1"] }, { who: "영심", pages: ["tw405-youngsim-1"] }, { who: "인현", pages: ["tw405-inhyun-1"] }, { who: "영은", pages: ["tw405-youngeun-1"] }], kind: "flight", title: "인천 – 로마 TW405", when: "5월 1일 12:40 – 19:15", status: "확정", detail: "세원 7E, 영학 7F, 영은 13D, 영심 13E, 인현 13F. 트리니티항공 일반석, 위탁수하물 1인 23kg" },
-    { id: "b-ke931", tickets: [{ who: "규식", pages: ["ke-gyusik-1", "ke-gyusik-2"] }], kind: "flight", title: "도쿄 – 인천 – 로마 KE706, KE931", when: "5월 1일 09:20 – 19:30", status: "확정", detail: "규식. 대한항공 일반석, 위탁수하물 1개. 정리한 시점에 좌석 미지정" },
-    { id: "b-ke928-07", tickets: [{ who: "규식", pages: ["ke-gyusik-1", "ke-gyusik-2"] }, { who: "영은", pages: ["ke928-youngeun-1", "ke928-youngeun-2"] }], kind: "flight", title: "밀라노 – 인천 – 도쿄 KE928, KE717", when: "5월 7일 22:00 – 8일 21:00", status: "확정", detail: "규식, 영은. 대한항공 일반석, 위탁수하물 1개. 영은은 짐이 도쿄까지 연결됩니다. 정리한 시점에 두 사람 모두 좌석 미지정" },
-    { id: "b-ke928-08", tickets: [{ who: "세원", pages: ["ke928-sewon-1"] }], kind: "flight", title: "밀라노 – 인천 KE928", when: "5월 8일 22:00 – 9일 16:35", status: "확정", detail: "세원 31A, 영학 31B, 인현 31H, 영심 31J. 대한항공 일반석, 위탁수하물 1개" }
+    { id: "b-car", kind: "car", title: "모데나 가는 날 전세 차량", when: "5월 6일 목요일", status: "필요", detail: "피렌체에서 모데나를 거쳐 밀라노까지 이동합니다. 여섯 명과 큰 짐이 모두 실리는지 확인하세요." },
+    { id: "b-tw405", tickets: [{ who: "세원", pages: ["tw405-sewon-1"] }, { who: "영학", pages: ["tw405-younghak-1"] }, { who: "영심", pages: ["tw405-youngsim-1"] }, { who: "인현", pages: ["tw405-inhyun-1"] }, { who: "영은", pages: ["tw405-youngeun-1"] }], kind: "flight", title: "인천 – 로마 TW405", when: "5월 1일 12:40 – 19:15", status: "확정", 
+      flight: { air: "트리니티항공", cabin: "일반석", bag: "1인 23kg", seats: [["세원", "7E"], ["영학", "7F"], ["영은", "13D"], ["영심", "13E"], ["인현", "13F"]],
+        legs: [{ no: "TW405", from: ["ICN", "인천", "T1"], to: ["FCO", "로마", "T3"], dep: ["2027-05-01", "12:40"], arr: ["2027-05-01", "19:15"], dur: "13시간 35분" }] } },
+    { id: "b-ke931", tickets: [{ who: "규식", pages: ["ke-gyusik-1", "ke-gyusik-2"] }], kind: "flight", title: "도쿄 – 인천 – 로마 KE706, KE931", when: "5월 1일 09:20 – 19:30", status: "확정", 
+      flight: { air: "대한항공", cabin: "일반석", bag: "1개", seats: [["규식", ""]],
+        legs: [{ no: "KE706", from: ["NRT", "나리타", "T1"], to: ["ICN", "인천", "T2"], dep: ["2027-05-01", "09:20"], arr: ["2027-05-01", "11:45"], dur: "2시간 25분", stop: "인천에서 환승 1시간 35분" },
+          { no: "KE931", from: ["ICN", "인천", "T2"], to: ["FCO", "로마", "T3"], dep: ["2027-05-01", "13:20"], arr: ["2027-05-01", "19:30"], dur: "13시간 10분" }] } },
+    { id: "b-ke928-07", tickets: [{ who: "규식", pages: ["ke-gyusik-1", "ke-gyusik-2"] }, { who: "영은", pages: ["ke928-youngeun-1", "ke928-youngeun-2"] }], kind: "flight", title: "밀라노 – 인천 – 도쿄 KE928, KE717", when: "5월 7일 22:00 – 8일 21:00", status: "확정", 
+      flight: { air: "대한항공", cabin: "일반석", bag: "1개", note: "영은의 짐은 도쿄까지 연결됩니다.", seats: [["규식", ""], ["영은", ""]],
+        legs: [{ no: "KE928", from: ["MXP", "밀라노", "T1"], to: ["ICN", "인천", "T2"], dep: ["2027-05-07", "22:00"], arr: ["2027-05-08", "16:35"], dur: "11시간 35분", stop: "인천에서 환승 1시간 55분" },
+          { no: "KE717", from: ["ICN", "인천", "T2"], to: ["NRT", "나리타", "T1"], dep: ["2027-05-08", "18:30"], arr: ["2027-05-08", "21:00"], dur: "2시간 30분" }] } },
+    { id: "b-ke928-08", tickets: [{ who: "세원", pages: ["ke928-sewon-1"] }], kind: "flight", title: "밀라노 – 인천 KE928", when: "5월 8일 22:00 – 9일 16:35", status: "확정", 
+      flight: { air: "대한항공", cabin: "일반석", bag: "1개", seats: [["세원", "31A"], ["영학", "31B"], ["인현", "31H"], ["영심", "31J"]],
+        legs: [{ no: "KE928", from: ["MXP", "밀라노", "T1"], to: ["ICN", "인천", "T2"], dep: ["2027-05-08", "22:00"], arr: ["2027-05-09", "16:35"], dur: "11시간 35분" }] } }
   ],
   votes: []
 };
