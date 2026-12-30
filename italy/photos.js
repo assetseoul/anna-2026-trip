@@ -1,50 +1,14 @@
 /* 사진의 출처. 모두 위키미디어 공용의 자유 이용 사진이며 크기를 줄이고 세로로 잘랐다 */
 window.PHOTOS = {
- "ducale": {
-  "page": "https://commons.wikimedia.org/wiki/File:(Venice)_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg",
-  "by": "Didier Descouens",
-  "lic": "CC BY-SA 4.0",
-  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
- },
  "gimignano": {
   "page": "https://commons.wikimedia.org/wiki/File:1_Aerial_pano_san_gimignano_(2)a.jpg",
   "by": "Chensiyuan",
   "lic": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0"
  },
- "pompei": {
-  "page": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Pompeii_and_Mount_Vesuvius_(view_from_the_southeast).jpg",
-  "by": "Carsten Steger",
-  "lic": "CC BY-SA 4.0",
-  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- "alberobello": {
-  "page": "https://commons.wikimedia.org/wiki/File:Alberobello_con_il_drone.jpg",
-  "by": "ParisTaras",
-  "lic": "CC BY-SA 4.0",
-  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- "amalfi": {
-  "page": "https://commons.wikimedia.org/wiki/File:Amalfi_BW_2013-05-15_10-09-21.jpg",
-  "by": "Berthold Werner",
-  "lic": "CC BY-SA 3.0",
-  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
- },
- "verona": {
-  "page": "https://commons.wikimedia.org/wiki/File:Arena-XE3F2406a.jpg",
-  "by": "Claconvr",
-  "lic": "CC BY-SA 4.0",
-  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
- },
  "sanpietro": {
   "page": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg",
   "by": "Alvesgaspar",
-  "lic": "CC BY-SA 4.0",
-  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- "burano": {
-  "page": "https://commons.wikimedia.org/wiki/File:Burano_Venice_17.jpg",
-  "by": "kallerna",
   "lic": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0"
  },
@@ -102,12 +66,6 @@ window.PHOTOS = {
   "lic": "CC BY-SA 3.0 de",
   "lu": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
  },
- "matera": {
-  "page": "https://commons.wikimedia.org/wiki/File:Matera_boenisch_nov_2005.jpg",
-  "by": "Bönisch",
-  "lic": "CC BY-SA 2.0 de",
-  "lu": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en"
- },
  "duomo-mi": {
   "page": "https://commons.wikimedia.org/wiki/File:Milan_Cathedral_from_Piazza_del_Duomo.jpg",
   "by": "Jiuguang Wang",
@@ -135,18 +93,6 @@ window.PHOTOS = {
  "vecchio": {
   "page": "https://commons.wikimedia.org/wiki/File:Ponte_Vecchio_from_Ponte_alle_Grazie.jpg",
   "by": "Ingo Mehling",
-  "lic": "CC BY-SA 4.0",
-  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- "positano": {
-  "page": "https://commons.wikimedia.org/wiki/File:Positano_Sunset.JPG",
-  "by": "JeCCo",
-  "lic": "CC BY 4.0",
-  "lu": "https://creativecommons.org/licenses/by/4.0"
- },
- "rialto": {
-  "page": "https://commons.wikimedia.org/wiki/File:Rialto_2025_4.jpg",
-  "by": "kallerna",
   "lic": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0"
  },
@@ -185,18 +131,6 @@ window.PHOTOS = {
   "by": "NikonZ7II",
   "lic": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0"
- },
- "sanmarco": {
-  "page": "https://commons.wikimedia.org/wiki/File:Venezia_Basilica_di_San_Marco_Fassade_2.jpg",
-  "by": "Zairon",
-  "lic": "Public domain",
-  "lu": ""
- },
- "vernazza": {
-  "page": "https://commons.wikimedia.org/wiki/File:Vernazza_and_the_sea,_Cinque_Terre,_Italy.jpg",
-  "by": "Flickr 150594450@N07",
-  "lic": "CC BY 2.0",
-  "lu": "https://creativecommons.org/licenses/by/2.0"
  },
  "campidoglio": {
   "page": "https://commons.wikimedia.org/wiki/File:0_Cordonata_-_Dioscuri_-_Palazzo_Senatorio.JPG",
