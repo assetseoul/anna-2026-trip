@@ -2,7 +2,7 @@
    온라인이면 항상 새 파일을 받고, 연결이 없거나 4초 넘게 걸리면 저장해 둔 파일을 쓴다. */
 const CACHE = "italy-2027-v5";
 const FILES = ["italy_2027.html", "italy/app.css", "italy/trip.js", "italy/demo.js", "italy/guide.js", "italy/places.js", "italy/photos.js", "italy/todo.js", "italy/photos/hero.jpg", "italy/core.js",
-  "italy/app.js", "italy/manifest.webmanifest", "italy/icon-192.png", "fonts/PretendardVariable-subset.woff2",
+  "italy/app.js", "italy/manifest.webmanifest", "italy/app-192.png", "fonts/PretendardVariable-subset.woff2",
   "fonts/Ronzino-Regular.woff2", "fonts/Ronzino-Medium.woff2", "fonts/Ronzino-Bold.woff2"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()

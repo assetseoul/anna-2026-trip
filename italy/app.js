@@ -326,7 +326,7 @@ const V = {
       ["정해진 도시", T.cities.length && T.cities.map(c => c.name).join(", ")], ["항공편", T.bookings.some(b => b.kind === "flight") && "등록됨"], ["숙소", T.bookings.some(b => b.kind === "stay") && "등록됨"], ["날짜별 일정", T.days.length && T.days.every(d => d.events.length) && "완성"]];
     const c = day && cityOf(day.city), shot = here?.id || (c ? cityPhoto(c) : "hero"), at = L.find(p => p.id === shot);
     return `<section class="hero">${pic(shot)}<div class="bar1 num"><span>Roma <b>${rome.time}</b></span><span>Seoul <b>${kr.time}</b></span></div>
-    <div class="low"><p class="kick">${big}</p><h1 lang="it">${here ? esc(here.it) : c ? esc(c.it) : "La nostra<br>Italia"}</h1><p class="pin">${at ? `${at.name}, ${at.cityName}` : "발도르차, 토스카나"}</p>
+    <div class="low"><p class="kick">${big}</p><h1 lang="it">${here ? esc(here.it) : c ? esc(c.it) : "La nostra<br>Italia"}</h1><p class="pin">${at ? `${at.name}, ${at.cityName}` : esc(T.title)}</p>
     <button class="find" data-a="go" data-to="search"><span>어디로 갈까요</span><i>${icon("search")}</i></button></div></section>
     ${n ? `<button class="next" data-a="event" data-id="${esc(n.id)}"><span class="small">다음 일정 ${n.date === t ? "" : C.fmt(n.date) + " "}<b class="num">${esc(n.about || n.time || "")}</b>${TZ[n.tz] ? ` ${TZ[n.tz]} 시각` : ""}</span><strong>${esc(n.title)}</strong>${n.who ? `<span class="small">${esc(n.who.join(", "))}</span>` : ""}</button>` : ""}
     <div class="duo"><button data-a="go" data-to="do">${pic("vecchio")}<span>골라 담기</span></button><button data-a="go" data-to="mine">${pic("trastevere")}<span>내 스케줄${plan().length ? ` ${plan().length}` : ""}</span></button></div>

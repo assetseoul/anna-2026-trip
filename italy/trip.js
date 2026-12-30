@@ -16,7 +16,7 @@
    id는 한 번 정하면 바꾸지 않는다. 완료 표시와 메모가 id에 연결된다. */
 window.TRIP = {
   id: "italy-2027",
-  title: "이탈리아",
+  title: "아버님 칠순 기념 이탈리아 가족여행",
   subtitle: "2027 첫 가족 여행",
   tz: "Europe/Rome",
   start: "2027-05-01",
