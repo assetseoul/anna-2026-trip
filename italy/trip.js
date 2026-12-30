@@ -43,8 +43,8 @@ window.TRIP = {
     ] },
     { date: "2027-05-05", city: "florence", title: "피렌체에서 온종일", events: [] },
     { date: "2027-05-06", city: "modena", title: "모데나에서\u00a0점심, 밀라노로", events: [
-      { id: "t-fimo", book: "b-car", time: "09:30", about: "오전", type: "car", title: "피렌체에서 모데나로 이동", it: "Firenze – Modena", addr: "Via Stella 22, 41121 Modena", note: "전세 차량으로 2시간쯤. 9시 30분쯤 출발하면 여유가 있습니다" },
-      { id: "x-bologna", time: "09:31", about: "선택", type: "walk", title: "볼로냐 잠깐 들르기", it: "Piazza Maggiore, Bologna", addr: "Piazza Maggiore, Bologna", note: "생략해도 되는 일정. 들르려면 8시쯤 피렌체에서 출발하세요" },
+      { id: "t-fimo", book: "b-car", time: "09:30", about: "오전", type: "car", title: "피렌체에서 모데나로 이동", it: "Firenze – Modena", addr: "Via Stella 22, 41121 Modena", note: "전세 차량으로 2시간쯤. 바로 가면 9시 30분쯤, 볼로냐에 들르면 8시쯤 출발하세요" },
+      { id: "x-bologna", time: "09:31", about: "선택", type: "walk", title: "볼로냐 잠깐 들르기", it: "Piazza Maggiore, Bologna", addr: "Piazza Maggiore, Bologna", note: "갈 수도 있는 일정. 8시쯤 피렌체에서 출발하면 볼로냐에서 1시간쯤 걷고 점심에 맞출 수 있습니다" },
       { id: "l-franc", book: "b-franc", time: "12:30", type: "food", title: "오스테리아 프란체스카나 점심", it: "Osteria Francescana", addr: "Osteria Francescana, Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/", todo: "francescana", note: "예약 확정" },
       { id: "t-momi", book: "b-car", time: "16:30", about: "오후", type: "car", title: "모데나에서 밀라노로 이동", it: "Modena – Milano", addr: "Milano", note: "전세 차량으로 2시간 30분쯤. 출발 시각은 아직 정하지 않았습니다" }
     ] },
@@ -66,7 +66,7 @@ window.TRIP = {
     { date: "2027-05-03", title: "보르게세는 쉬는 날", text: "월요일에 쉬는 미술관이 많습니다. 바티칸 미술관은 엽니다." },
     { date: "2027-05-04", title: "기차표는 미리", text: "고속열차는 일찍 살수록 여섯 자리를 나란히 고르기 좋습니다." },
     { date: "2027-05-05", title: "우피치는 시간 예약", text: "우피치와 다비드상은 예약하면 긴 줄을 피할 수 있습니다." },
-    { date: "2027-05-06", title: "9시 30분쯤 출발", text: "모데나까지 차로 2시간쯤 걸립니다. 12시 30분 점심에 여유 있게 도착합니다." },
+    { date: "2027-05-06", title: "볼로냐에 들르면 8시 출발", text: "모데나로 바로 가면 9시 30분쯤 출발해도 12시 30분 점심에 여유가 있습니다." },
     { date: "2027-05-06", title: "내릴 곳과 짐", text: "식당 앞에 차가 설 수 있는지, 식사하는 동안 짐을 차에 두어도 되는지 업체에 확인하세요." },
     { date: "2027-05-06", due: "2027-04-29", title: "못 먹는 음식 알리기", text: "오스테리아 프란체스카나에는 일주일 전까지 알려야 합니다." },
     { date: "2027-05-06", due: "2027-05-02", title: "카드 한도 확인", text: "식사 나흘 전, 식당을 예약한 카드에 보증 승인이 잡힙니다." }
@@ -74,7 +74,7 @@ window.TRIP = {
   bookings: [
     { id: "b-franc", todo: "francescana", kind: "food", title: "오스테리아 프란체스카나", it: "Osteria Francescana", when: "5월 6일 목요일 12:30", status: "확정", detail: "모데나. 마시모 보투라 셰프의 미슐랭 3스타 식당", addr: "Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/" },
     { id: "b-rofi", kind: "train", title: "로마 – 피렌체 기차", when: "5월 4일 오전", status: "필요", detail: "고속열차는 일찍 살수록 자리를 고르기 좋습니다." },
-    { id: "b-car", kind: "car", title: "모데나 가는 날 전세 차량", when: "5월 6일 목요일", status: "필요", detail: "피렌체에서 모데나를 거쳐 밀라노까지 이동합니다. 여섯 명과 큰 짐이 모두 실리는지 확인하세요." },
+    { id: "b-car", kind: "car", title: "모데나 가는 날 전세 차량", when: "5월 6일 목요일", status: "필요", detail: "피렌체에서 모데나를 거쳐 밀라노까지 이동합니다. 볼로냐에 들를 수도 있다고 미리 알려 두세요. 여섯 명과 큰 짐이 모두 실리는지 확인하세요." },
     { id: "b-tw405", tickets: [{ who: "세원", pages: ["tw405-sewon-1"] }, { who: "영학", pages: ["tw405-younghak-1"] }, { who: "영심", pages: ["tw405-youngsim-1"] }, { who: "인현", pages: ["tw405-inhyun-1"] }, { who: "영은", pages: ["tw405-youngeun-1"] }], kind: "flight", title: "인천 – 로마 TW405", when: "5월 1일 12:40 – 19:15", status: "확정", 
       flight: { air: "트리니티항공", cabin: "일반석", bag: "1인 23kg", seats: [["세원", "7E"], ["영학", "7F"], ["영은", "13D"], ["영심", "13E"], ["인현", "13F"]],
         legs: [{ no: "TW405", from: ["ICN", "인천", "T1"], to: ["FCO", "로마", "T3"], dep: ["2027-05-01", "12:40"], arr: ["2027-05-01", "19:15"], dur: "13시간 35분" }] } },
