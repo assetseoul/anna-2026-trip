@@ -396,6 +396,24 @@ window.PHOTOS = {
   "lic": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0"
  },
+ "archi": {
+  "page": "https://commons.wikimedia.org/wiki/File:Bologna,_Archiginnasio,_Teatro_anatomico_(6).jpg",
+  "by": "Palickap",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "stefano": {
+  "page": "https://commons.wikimedia.org/wiki/File:Basilica_di_Santo_Stefano_-_Sette_Chiese.jpg",
+  "by": "Vanni Lazzari",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "bogift": {
+  "page": "https://commons.wikimedia.org/wiki/File:Parmigiano_Reggiano,_Italien,_Europ%C3%A4ische_Union.jpg",
+  "by": "Naturpuur",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
  "portici": {
   "page": "https://commons.wikimedia.org/wiki/File:Portico_del_Pavaglione_-_Via_dell%27Archiginnasio_(4).JPG",
   "by": "Fabio Marseglia",
