@@ -290,3 +290,6 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 .addr{font-size:20px;line-height:1.45;margin-top:6px}
 .th em{position:absolute;top:0;left:0;right:0;padding:8px 9px 18px;font-size:12px;font-style:normal;font-weight:600;color:#fff;text-align:start;background:linear-gradient(#14170fa6,#14170f00)}.th em:empty{display:none}.th em.bad{background:linear-gradient(#8d1f1f,#8d1f1f00)}
 .st{margin-top:2px}
+/* 아래로 끌어 닫는 손잡이 */
+#sheetBody::before{content:"";position:absolute;z-index:3;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--mute);opacity:.4;pointer-events:none}#sheetBody:has(>.full,>.view)::before{background:#fff;opacity:.75}
+@media(hover:hover) and (pointer:fine){#sheetBody::before{display:none}}
