@@ -17,21 +17,22 @@ const S = {
 };
 const SYNC = ["done", "notes", "votes"]; // done은 예전 완료 표시. 화면에서는 쓰지 않는다
 const KEYS = ["done", "notes", "refs", "checks", "votes", "members", "me", "found"];
-/* 앨범 사진은 용량이 커서 IndexedDB에 둔다 */
-const P = {
-  open: () => new Promise((ok, no) => {
-    const r = indexedDB.open("italy-album", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
-  }),
-  async run(mode, f) {
-    const db = await P.open();
+/* 앨범 사진은 용량이 커서 IndexedDB에 둔다. O에는 아직 올리지 못한 원본만 잠깐 둔다 */
+const DB = (name, st) => {
+  const open = () => new Promise((ok, no) => {
+    const r = indexedDB.open(name, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(st); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+  const run = async (mode, f) => {
+    const db = await open();
     return new Promise((ok, no) => {
-      const t = db.transaction("p", mode), q = f(t.objectStore("p"));
+      const t = db.transaction(st, mode), q = f(t.objectStore(st));
       t.oncomplete = () => { db.close(); ok(q.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); };
     });
-  },
-  all: () => P.run("readonly", s => s.getAll()), put: v => P.run("readwrite", s => s.put(v, v.id)), del: k => P.run("readwrite", s => s.delete(k))
+  };
+  return { all: () => run("readonly", s => s.getAll()), put: v => run("readwrite", s => s.put(v, v.id)), del: k => run("readwrite", s => s.delete(k)) };
 };
+const P = DB("italy-album", "p"), O = DB("italy-originals", "o");
 
 /* 사람 이름은 어디서나 가나다 순으로 보여준다 */
 const ganada = (a, b) => a.localeCompare(b, "ko");
@@ -46,7 +47,7 @@ const maps = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURI
 const place = e => e.addr || e.it || "";
 
 /* ── 아이콘 ── */
-const I = { cafe: "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 3v3M12.500 3v3",
+const I = { play: "M8 5l11 7-11 7z", cafe: "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 3v3M12.500 3v3",
   home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z", cal: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", ticket: "M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10",
   album: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9v0", euro: "M18 6a7 7 0 1 0 0 12M4 10h10M4 14h9", people: "M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6", pin: "M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4", arrow: "M5 12h14M13 6l6 6-6 6", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", more: "M5 6h14M5 12h14M5 18h14",
   flight: "M21 4 3 11l6 3 3 6zM9 14l5-4", train: "M7 4h10v12H7zM7 10h10M9 13v0M15 13v0M8 20l2-4M16 20l-2-4", car: "M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2",
@@ -73,7 +74,7 @@ const api = async (q, body, c = code(), again = 2) => { // 연결이 잠깐 끊�
   const retry = async e => { if (!again || !navigator.onLine) throw e; await new Promise(ok => setTimeout(ok, again === 2 ? 1500 : 5000)); return api(q, body, c, again - 1); };
   let r; try { r = await fetch("/api/italy" + q, { method: body === undefined ? "GET" : "POST", headers: { "x-family-code": c }, body, cache: "no-store" }); } catch (e) { return retry(e); }
   if (r.ok) return r;
-  const e = Object.assign(new Error("공유 저장소 오류"), { status: r.status }); if ([400, 401, 404].includes(r.status)) throw e; return retry(e);
+  const e = Object.assign(new Error("공유 저장소 오류"), { status: r.status }); if ([400, 401, 404, 413].includes(r.status)) throw e; return retry(e);
 };
 const flat = (k, o) => Object.fromEntries(k === "votes" ? Object.entries(o).flatMap(([q, m]) => Object.entries(m).map(([n, c]) => [`votes/${q}/${n}`, c])) : Object.entries(o).map(([i, v]) => [`${k}/${i}`, v]));
 function push(cells) { S.raw("out", { ...S.get("out", {}), ...cells }); clearTimeout(push.t); push.t = setTimeout(sync, 700); }
@@ -120,7 +121,7 @@ async function sync() {
   try {
     for (const a of album.filter(a => a.blob && !a.up)) {
       try { await api("?photo=" + a.id, a.blob); } catch (e) { if (e.status === 400) { a.up = true; continue; } throw e; }
-      a.up = true; await P.put(a); S.raw("out", { ...S.get("out", {}), ["photo/" + a.id]: [{ by: a.by, place: a.place, at: a.at, name: a.name || "" }, Date.now()] });
+      a.up = true; await P.put(a); S.raw("out", { ...S.get("out", {}), ["photo/" + a.id]: [cellOf(a), Date.now()] });
     }
     const out = S.get("out", {}), all = full; full = false;
     let cells; try { ({ cells } = await (await api("", JSON.stringify({ cells: all ? { ...out, ...planCells(), ...out } : out }))).json()); } catch (e) { full = full || all; throw e; }
@@ -131,12 +132,13 @@ async function sync() {
     for (const [k, [v]] of Object.entries(cells)) if (/^photo\/[a-z0-9]+$/.test(k) && !left[k]) {
       const id = k.slice(6), a = album.find(x => x.id === id);
       if (v === null) { if (a) { album = album.filter(x => x !== a); await P.del(id); changed = true; } }
-      else if (!a) { const n = { id, trip: T.id, by: String(v.by), place: v.place || null, name: String(v.name || ""), at: +v.at || 0, up: true }; album.push(n); await P.put(n); changed = true; if (n.by !== S.get("me", "")) fresh[n.by] = (fresh[n.by] || 0) + 1; }
+      else if (!a) { const n = { id, trip: T.id, by: String(v.by), place: v.place || null, name: String(v.name || ""), at: +v.at || 0, up: true, v: v.v ? 1 : 0, o: extOf(v.o), os: +v.os || 0 }; album.push(n); await P.put(n); changed = true; if (n.by !== S.get("me", "")) fresh[n.by] = (fresh[n.by] || 0) + 1; }
     }
+    for (const a of album) { const v = cells["photo/" + a.id]?.[0]; if (v?.o && !a.o && extOf(v.o)) { a.o = extOf(v.o); a.os = +v.os || 0; await P.put(a); } }
     S.raw("synced", Date.now());
     if (changed) { album.sort((a, b) => b.at - a.at); if (!typing()) render(); }
     const who = Object.keys(fresh); if (known && who.length) toast(who.length === 1 ? `${who[0]}님이 사진 ${fresh[who[0]]}장을 올렸습니다` : `새 가족 사진 ${who.reduce((n, w) => n + fresh[w], 0)}장이 올라왔습니다`);
-    known = true; keepTickets();
+    known = true; keepTickets(); send();
   } catch (e) {
     if (e.status === 401) { S.raw("code", ""); toast("가족 코드가 바뀌었습니다. 다시 입력해 주세요"); }
   } finally { busy = false; if (again) { again = false; sync(); } }
@@ -201,23 +203,92 @@ async function ticketSheet(id, who) {
 let album = [];
 const urls = new Map();
 const urlOf = a => { if (!urls.has(a.id)) urls.set(a.id, URL.createObjectURL(a.blob)); return urls.get(a.id); };
-async function loadAlbum() { try { album = (await P.all()).filter(a => a.trip === T.id && !a.ticket).sort((a, b) => b.at - a.at); if (["album", "home"].includes(tab()) && !typing()) render(); sync(); } catch { /* 사생활 보호 모드에서는 앨범을 쓸 수 없다 */ } }
+async function loadAlbum() { await loadTodo(); try { album = (await P.all()).filter(a => a.trip === T.id && !a.ticket).sort((a, b) => b.at - a.at); if (["album", "home"].includes(tab()) && !typing()) render(); sync(); } catch { /* 사생활 보호 모드에서는 앨범을 쓸 수 없다 */ } }
 let pending = null;
 function upload(place) {
   if (!S.get("me", "")) return nameSheet(() => upload(place));
   pending = place || null; $("pick").click();
 }
+const cellOf = a => ({ by: a.by, place: a.place, at: a.at, name: a.name || "", ...(a.v ? { v: 1 } : {}), ...(a.o ? { o: a.o, os: a.os } : {}) });
+const extOf = x => /^[a-z0-9]{2,5}$/.test(x || "") ? x : "";
+const isVid = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name);
 async function addPhotos(files) {
   const by = S.get("me", ""), place = pending; let n = 0;
-  toast("사진을 올리는 중");
+  toast("올리는 중");
   for (const f of files) try {
-    const a = { id: uid(), trip: T.id, by, place, name: place ? unesc(nameOf(place)) : "", at: await shotAt(f), blob: await shrink(f) };
+    const v = isVid(f) ? 1 : 0, a = { id: uid(), trip: T.id, by, place, name: place ? unesc(nameOf(place)) : "", at: await shotAt(f), v, blob: await (v ? poster(f) : shrink(f)).catch(() => blank()) };
     await P.put(a); album.push(a); n++;
+    const o = { id: a.id, file: f, type: f.type || "application/octet-stream", size: f.size, ext: extOf((f.name.match(/\.([^.]+)$/)?.[1] || "").toLowerCase()) || extOf(f.type.split("/")[1]) || "bin" };
+    if (f.size) { todo.push(o); await O.put(o).catch(() => {}); } // 자리가 모자라면 앱이 열려 있는 동안만 들고 있는다
   } catch { /* 아래에서 개수로 알린다 */ }
+  navigator.storage?.persist?.().catch(() => {});
   album.sort((a, b) => b.at - a.at); render();
   if (place && $("sheet").open) placeSheet(place);
   sync();
-  toast(n === files.length ? `사진 ${n}장을 ${code() ? "올렸습니다" : "이 기기 앨범에 담았습니다"}` : `${files.length}장 중 ${n}장만 올렸습니다`);
+  toast(n === files.length ? `${n}개를 ${code() ? "올렸습니다" : "이 기기 앨범에 담았습니다"}` : `${files.length}개 중 ${n}개만 올렸습니다`);
+}
+/* ── 원본: 고르면 줄인 사진이 먼저 공유되고, 원본은 뒤에서 이어 올린다. 앱을 닫아도 다음에 열 때 올리던 곳부터 계속한다 ── */
+let todo = [], part = 0, sending = false, sendT = 0, lost = "";
+const PART = 8 * 1048576;
+async function loadTodo() { try { const l = await O.all(), m = Object.fromEntries(l.filter(x => x.mp).map(x => [x.id, x.mp])); todo = [...todo, ...l.filter(x => x.file && !todo.some(t => t.id === x.id)).map(x => ({ ...x, mp: m["m-" + x.id] }))]; } catch { /* 저장 공간을 못 쓰는 기기 */ } }
+const mb = n => n < 1e9 ? `${Math.max(1, Math.round(n / 1e6))}MB` : `${(n / 1e9).toFixed(1)}GB`;
+const sendText = () => { const all = todo.reduce((n, o) => n + o.size, 0), got = todo.reduce((n, o) => n + (o.mp?.parts.length || 0) * PART, 0) + part; return S.get("hold", 0) ? `원본 ${todo.length}개, ${mb(all)}가 남아 있습니다. 올리기를 멈췄습니다.` : lost === "full" ? "원본 저장 공간이 가득 찼습니다. 원본은 휴대폰에 그대로 두세요." : `원본 ${todo.length}개를 올리는 중입니다. ${mb(Math.min(got, all))} / ${mb(all)}`; };
+const sendShow = () => { const e = $("send"); if (e) e.textContent = todo.length ? sendText() : "원본을 모두 올렸습니다."; };
+const sendHtml = () => {
+  if (!code()) return ""; const k = album.filter(a => a.o), all = "showDirectoryPicker" in window && k.length;
+  return todo.length || k.length ? `<h2>원본</h2><p class="num" id="send">${todo.length ? sendText() : `사진과 영상 ${k.length}개의 원본 ${mb(k.reduce((n, a) => n + a.os, 0))}를 보관하고 있습니다.`}</p>${todo.length ? `<p class="small mute">앱을 열어 둔 동안 올라갑니다. 닫으면 다음에 열 때 이어서 올립니다.</p>` : ""}${todo.length || all ? `<div class="acts">${todo.length ? `<button class="btn" data-a="hold">${S.get("hold", 0) ? "다시 올리기" : "잠시 멈추기"}</button>` : ""}${all ? `<button class="btn" data-a="saveAll">${icon("save")}원본 모두 받기</button>` : ""}</div>` : ""}` : "";
+};
+const uploader = () => window.VBlob ? Promise.resolve(VBlob) : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "italy/blob.js"; s.onload = () => ok(VBlob); s.onerror = () => { s.remove(); no(new Error("올리기 준비 실패")); }; document.head.append(s); });
+const dropTodo = async id => { todo = todo.filter(o => o.id !== id); await Promise.all([O.del(id), O.del("m-" + id)]).catch(() => {}); };
+async function sendOne(o, a) {
+  const q = `?orig=${o.id}.${o.ext}&size=${o.size}`, path = `orig/${o.id}.${o.ext}`; let key = null, at = 0;
+  const token = async () => { if (Date.now() - at > 24e5) { key = await (await api(q, "")).json(); at = Date.now(); } return key; };
+  const live = () => { if (S.get("hold", 0) || !navigator.onLine) throw new Error("멈춤"); if (!album.includes(a)) throw new Error("지운 사진"); };
+  if (!(await token()).done) {
+    const B = await uploader(), opt = async () => ({ access: "private", contentType: o.type, token: (await token()).token });
+    if (o.size <= PART) await B.put(path, o.file, await opt());
+    else {
+      if (!o.mp) { const m = await B.createMultipartUpload(path, await opt()); o.mp = { key: m.key, uploadId: m.uploadId, parts: [] }; }
+      const left = Array.from({ length: Math.ceil(o.size / PART) }, (_, i) => i + 1).filter(n => !o.mp.parts.some(p => p.partNumber === n));
+      const line = async () => { for (let n; (n = left.shift());) { live(); o.mp.parts.push(await B.uploadPart(path, o.file.slice((n - 1) * PART, n * PART), { ...await opt(), key: o.mp.key, uploadId: o.mp.uploadId, partNumber: n })); O.put({ id: "m-" + o.id, mp: o.mp }).catch(() => {}); sendShow(); } };
+      const r = await Promise.allSettled([line(), line(), line()]), bad = r.find(x => x.status === "rejected"); if (bad) throw bad.reason;
+      live(); await B.completeMultipartUpload(path, o.mp.parts.sort((x, y) => x.partNumber - y.partNumber), { ...await opt(), key: o.mp.key, uploadId: o.mp.uploadId });
+    }
+  }
+  if (!album.includes(a)) return push({ ["photo/" + o.id]: [null, Date.now()] }); // 올리는 사이에 지웠으면 원본도 지우게 한다
+  a.o = o.ext; a.os = o.size; await P.put(a); push({ ["photo/" + a.id]: [cellOf(a), Date.now()] });
+}
+async function send() {
+  if (sending || !todo.length || !code() || !navigator.onLine || S.get("hold", 0)) return;
+  sending = true; clearTimeout(sendT); let lock = null, bad = 0;
+  const work = async () => {
+    lock = await navigator.wakeLock?.request("screen").catch(() => null);
+    for (const o of [...todo]) {
+      const a = album.find(x => x.id === o.id); if (!a) { await dropTodo(o.id); continue; } if (!a.up) continue;
+      if (S.get("hold", 0) || !navigator.onLine) break;
+      try { await sendOne(o, a); lost = ""; await dropTodo(o.id); sendShow(); }
+      catch (e) { if (e.status === 413) { lost = "full"; sendShow(); break; } if (S.get("hold", 0) || !navigator.onLine) break; bad++; o.fail = (o.fail || 0) + 1; if (o.fail % 3 === 0) { o.mp = null; O.del("m-" + o.id).catch(() => {}); } }
+    }
+  };
+  try { await (navigator.locks ? navigator.locks.request("italy-originals", { ifAvailable: true }, l => l && work()) : work()); }
+  finally { sending = false; lock?.release().catch(() => {}); if (tab() === "album" && !typing()) render(); if (todo.length && !S.get("hold", 0)) sendT = setTimeout(send, bad ? 30000 : lost ? 6e5 : 3000); }
+}
+const origUrl = async a => (await (await api(`?orig=${a.id}.${a.o}`)).json()).url;
+const fileName = a => { const d = new Date(a.at), z = n => String(n).padStart(2, "0"), c = s => s.replace(/[\\/:*?"<>|.\s]+/g, " ").trim(); return [`${z(d.getMonth() + 1)}월 ${z(d.getDate())}일`, `${[z(d.getHours()) + z(d.getMinutes()), c(a.name || ""), c(a.by)].filter(Boolean).join("_")}_${a.id.slice(-5)}.${a.o || "jpg"}`]; };
+/* 컴퓨터에서 원본을 날짜별 폴더로 한꺼번에 받는다. 멈췄다 다시 받으면 받은 것은 건너뛴다 */
+async function saveAll() {
+  let root; try { root = await showDirectoryPicker({ mode: "readwrite" }); } catch { return; }
+  const l = [...album].sort((a, b) => a.at - b.at), rows = [["폴더", "파일", "찍은 시각", "장소", "올린 사람", "원본"]]; let n = 0, bad = 0;
+  for (const a of l) {
+    const [dir, name] = fileName(a); rows.push([dir, name, new Date(a.at).toLocaleString("sv"), a.name || "", a.by, a.o ? "원본" : "줄인 사진"]);
+    try {
+      const d = await root.getDirectoryHandle(dir, { create: true }), h = await d.getFileHandle(name, { create: true });
+      if (!a.os || (await h.getFile()).size !== a.os) { const w = await h.createWritable(); if (a.o) { const r = await fetch(await origUrl(a)); if (!r.ok) throw new Error("받기 실패"); await r.body.pipeTo(w); } else { await w.write((await photoBlob(a)).blob); await w.close(); } }
+    } catch { bad++; }
+    if ($("send")) $("send").textContent = `원본을 받는 중입니다. ${++n} / ${l.length}`;
+  }
+  const w = await (await root.getFileHandle("목록.csv", { create: true })).createWritable(); await w.write("\ufeff" + rows.map(r => r.map(x => `"${/^[=+@-]/.test(x) ? "'" : ""}${x.replace(/"/g, '""')}"`).join(",")).join("\r\n")); await w.close();
+  toast(bad ? `${bad}개를 받지 못했습니다. 다시 누르면 이어서 받습니다` : "모두 받았습니다"); render();
 }
 /* 다른 사람이 올린 사진은 화면에 나타날 때 받는다 */
 async function photoBlob(a) { if (!a.blob) { a.blob = await (await api("?photo=" + a.id)).blob(); P.put(a).catch(() => {}); } return a; }
@@ -227,18 +298,14 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: "300px" });
 const lazy = () => document.querySelectorAll("img[data-l]:not([src])").forEach(x => seen.observe(x));
 const imgOf = a => `<img ${a.blob ? `src="${urlOf(a)}"` : `data-l="${esc(a.id)}"`} alt="${esc(a.by)}님이 올린 사진" loading="lazy"${a.blob ? ' class="ok"' : ""}>`;
-const thumb = a => `<button class="th" data-a="photo" data-id="${esc(a.id)}">${imgOf(a)}<span>${esc(a.by)}</span></button>`;
+const thumb = a => `<button class="th" data-a="photo" data-id="${esc(a.id)}">${imgOf(a)}${a.v ? `<i class="pl">${icon("play")}</i>` : ""}<span>${esc(a.by)}</span></button>`;
 function photoSheet(id) {
   const a = album.find(x => x.id === id); if (!a) return;
-  if (!a.blob) { toast("사진을 받는 중"); photoBlob(a).then(() => photoSheet(id), () => toast("사진을 받지 못했습니다")); return; }
+  if (!a.blob) { toast("받는 중"); photoBlob(a).then(() => photoSheet(id), () => toast("사진을 받지 못했습니다")); return; }
   const nm = a.place ? nameOf(a.place, a.name) : "", has = a.place && (poolOf(a.place) || ownOf(a.place) || eventOf(a.place)), d = new Date(a.at);
-  sheet(`<div class="view"><img src="${urlOf(a)}" alt="${esc(a.by)}님이 올린 사진"><button class="x" data-a="close" aria-label="닫기">${icon("x")}</button></div><h2 style="margin-top:20px">${esc(a.by)}님이 올린 사진</h2><p class="mute num">${nm ? nm + ", " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}</p><div class="acts"><a class="btn main" href="${urlOf(a)}" download="italia-${esc(a.id)}.jpg">${icon("save")}저장</a>${has ? `<button class="btn" data-a="item" data-id="${esc(a.place)}">${nm} 카드</button>` : ""}${a.by === S.get("me", "") ? `<button class="btn" data-a="delPhoto" data-id="${esc(id)}">${icon("trash")}삭제</button>` : ""}</div>`);
+  sheet(`<div class="view">${a.v ? `<video id="vid" poster="${urlOf(a)}" controls playsinline preload="metadata"></video>` : `<img src="${urlOf(a)}" alt="${esc(a.by)}님이 올린 사진">`}<button class="x" data-a="close" aria-label="닫기">${icon("x")}</button></div><h2 style="margin-top:20px">${esc(a.by)}님이 올린 ${a.v ? "영상" : "사진"}</h2><p class="mute num">${nm ? nm + ", " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}</p>${a.v && !a.o ? `<p class="small mute">영상은 올리는 중입니다. 다 올라가면 볼 수 있습니다.</p>` : ""}<div class="acts">${a.o ? `<button class="btn main" data-a="orig" data-id="${esc(a.id)}">${icon("save")}원본 저장</button>` : a.v ? "" : `<a class="btn main" href="${urlOf(a)}" download="italia-${esc(a.id)}.jpg">${icon("save")}저장</a>`}${has ? `<button class="btn" data-a="item" data-id="${esc(a.place)}">${nm} 카드</button>` : ""}${a.by === S.get("me", "") ? `<button class="btn" data-a="delPhoto" data-id="${esc(id)}">${icon("trash")}삭제</button>` : ""}</div>`);
+  const mine = todo.find(o => o.id === a.id)?.file; if (a.v) mine ? $("vid").src = URL.createObjectURL(mine) : a.o && origUrl(a).then(u => { if ($("vid")) $("vid").src = u; }, () => toast("영상을 불러오지 못했습니다"));
 }
-/* 원본 폴더: 앱에는 줄인 사진을 두고, 앨범과 영상을 만들 원본은 구글 드라이브 폴더에 모은다. 주소는 가족 저장소에만 둔다 */
-const DRIVE = /^https:\/\/drive\.google\.com\/drive\/(u\/\d+\/)?(folders\/|mobile\/folders\/)[\w-]{10,}([?#/][^\s"<>]*)?$/;
-const folder = () => { const u = S.get("notes", {})["originals"] || ""; return DRIVE.test(u) ? u : ""; };
-const folderHtml = () => { if (!code()) return ""; const u = folder(); return `<h2>원본 모으기</h2><p>앱에는 빨리 보이도록 줄인 사진이 올라갑니다. 앨범과 영상을 만들 원본 사진과 동영상은 구글 드라이브에 모아 주세요.</p><div class="acts">${u ? `<a class="btn main" href="${esc(u)}" target="_blank" rel="noopener">${icon("album")}원본 폴더 열기</a><button class="btn" data-a="folder">주소 바꾸기</button>` : `<button class="btn main" data-a="folder">원본 폴더 연결</button>`}</div>`; };
-const folderSheet = () => sheet(shead("원본 폴더 연결", "한 사람만 하면 됩니다") + `<ul class="look" style="margin-top:14px"><li>구글 드라이브에서 여행 폴더를 만듭니다.</li><li>폴더 공유에서 가족을 편집자로 추가합니다.</li><li>링크 복사를 누르고 아래에 붙여 넣습니다.</li></ul><form data-f="folder"><label for="fu">폴더 링크</label><input id="fu" type="url" required autocomplete="off" placeholder="https://drive.google.com/drive/folders/" value="${esc(folder())}"><div class="acts"><button class="btn main wide">연결</button></div></form>`);
 let afterName = null;
 function nameSheet(then) {
   afterName = then; const ms = members();
@@ -468,10 +535,10 @@ const V = {
   album(arg) {
     const who = [...new Set(album.map(a => a.by))].sort(ganada), l = arg ? album.filter(a => a.by === arg) : album;
     const groups = []; l.forEach(a => { const k = new Date(a.at).toDateString(); if (groups.at(-1)?.k !== k) groups.push({ k, d: new Date(a.at), l: [] }); groups.at(-1).l.push(a); });
-    return top("앨범", album.length ? `가족 사진 ${album.length}장` : "", `<button class="rb soft" data-a="upload" aria-label="사진 올리기">${icon("plus")}</button>`) + `<div class="wrap">
+    return top("앨범", album.length ? album.some(a => a.v) ? `사진과 영상 ${album.length}개` : `가족 사진 ${album.length}장` : "", `<button class="rb soft" data-a="upload" aria-label="사진 올리기">${icon("plus")}</button>`) + `<div class="wrap">
     ${who.length > 1 ? `<div class="seg"><button data-a="go" data-to="album" aria-pressed="${!arg}">모두</button>${who.map(w => `<button data-a="go" data-to="album/${esc(encodeURIComponent(w))}" aria-pressed="${w === arg}">${esc(w)}</button>`).join("")}</div>` : ""}
-    ${groups.map(g => `<h2 class="num">${g.d.getMonth() + 1}월 ${g.d.getDate()}일</h2><div class="grid">${g.l.map(thumb).join("")}</div>`).join("") || `<p class="mute" style="margin-top:28px">명소 카드에서 사진을 올리면 장소 이름까지 함께 남습니다.</p>`}
-    ${folderHtml()}
+    ${groups.map(g => `<h2 class="num">${g.d.getMonth() + 1}월 ${g.d.getDate()}일</h2><div class="grid">${g.l.map(thumb).join("")}</div>`).join("") || `<p class="mute" style="margin-top:28px">명소 카드에서 사진이나 영상을 올리면 장소 이름까지 함께 남습니다.</p>`}
+    ${sendHtml()}
     ${code() ? `<p class="small mute" style="margin-top:22px">가족 모두가 같은 앨범을 봅니다.${album.some(a => !a.up) ? ` ${album.filter(a => !a.up).length}장은 아직 올리지 못했고 인터넷에 연결되면 올라갑니다.` : ""}</p>` : `<div class="empty"><h3>아직 이 기기에만 저장됩니다</h3><p>가족 코드를 입력하면 서로 올린 사진을 함께 볼 수 있습니다.</p><div class="acts"><button class="btn main" data-a="join">가족 코드 입력</button></div></div>`}</div>`;
   },
   book() {
@@ -576,27 +643,33 @@ function speak(t, lang = "it-IT", end) {
 }
 const localDay = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
 const unesc = h => { const t = document.createElement("textarea"); t.innerHTML = h; return t.value; };
-/* 사진을 찍은 시각: 파일 날짜는 고르는 순간으로 바뀔 수 있어서 사진 속 촬영 정보를 먼저 읽는다 */
+/* 찍은 시각: 파일 날짜는 고르는 순간으로 바뀔 수 있어서 사진(JPEG, HEIC)과 영상(MOV, MP4) 속 촬영 정보를 먼저 읽는다 */
 async function shotAt(file) {
-  const other = file.lastModified || Date.now();
+  const other = file.lastModified || Date.now(), N = 1048576, find = (d, w) => { const k = [...w].map(c => c.charCodeAt(0)); for (let i = d.indexOf(k[0]); i >= 0; i = d.indexOf(k[0], i + 1)) if (k.every((c, j) => d[i + j] === c)) return i; return -1; };
   try {
-    const v = new DataView(await file.slice(0, 262144).arrayBuffer()); if (v.getUint16(0) !== 0xffd8) return other;
-    for (let p = 2; p < v.byteLength - 12; p += 2 + v.getUint16(p + 2)) {
-      if (v.getUint8(p) !== 0xff) return other; if (v.getUint16(p) !== 0xffe1 || v.getUint32(p + 4) !== 0x45786966) continue;
-      const b = p + 10, le = v.getUint16(b) === 0x4949, u2 = o => v.getUint16(b + o, le), u4 = o => v.getUint32(b + o, le);
-      const tags = o => Object.fromEntries(Array.from({ length: u2(o) }, (_, i) => o + 2 + i * 12).map(e => [u2(e), e])), text = (e, n) => String.fromCharCode(...Array.from({ length: n }, (_, i) => v.getUint8(b + u4(e + 8) + i)));
-      const ex = tags(u4(4))[0x8769], t = ex && tags(u4(ex + 8)); if (!t?.[0x9003]) return other;
-      const m = text(t[0x9003], 19).match(/^(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)$/), z = t[0x9011] ? text(t[0x9011], 6) : "", at = m ? Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}${/^[+-]\d\d:\d\d$/.test(z) ? z : ""}`) : NaN;
-      return at > 0 ? at : other;
+    if (isVid(file)) {
+      for (const from of [0, Math.max(0, file.size - 2 * N)]) {
+        const d = new Uint8Array(await file.slice(from, from + 2 * N).arrayBuffer()), i = find(d, "mvhd"); if (i < 0) continue;
+        const v = new DataView(d.buffer), s = v.getUint8(i + 4) ? Number(v.getBigUint64(i + 8)) : v.getUint32(i + 8), at = (s - 2082844800) * 1000; if (at > 1e12 && at < Date.now() + 864e5) return at;
+      }
+      return other;
     }
-  } catch { /* 촬영 정보가 없으면 파일 날짜를 쓴다 */ }
-  return other;
+    const d = new Uint8Array(await file.slice(0, N).arrayBuffer()), i = Math.max(find(d, "Exif\0\0II"), find(d, "Exif\0\0MM")); if (i < 0) return other;
+    const v = new DataView(d.buffer), b = i + 6, le = d[b] === 0x49, u2 = o => v.getUint16(b + o, le), u4 = o => v.getUint32(b + o, le);
+    const tags = o => Object.fromEntries(Array.from({ length: u2(o) }, (_, i) => o + 2 + i * 12).map(e => [u2(e), e])), text = (e, n) => String.fromCharCode(...Array.from({ length: n }, (_, i) => v.getUint8(b + u4(e + 8) + i)));
+    const ex = tags(u4(4))[0x8769], t = ex && tags(u4(ex + 8)); if (!t?.[0x9003]) return other;
+    const m = text(t[0x9003], 19).match(/^(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)$/), z = t[0x9011] ? text(t[0x9011], 6) : "", at = m ? Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}${/^[+-]\d\d:\d\d$/.test(z) ? z : ""}`) : NaN;
+    return at > 0 ? at : other;
+  } catch { return other; } // 촬영 정보가 없으면 파일 날짜를 쓴다
 }
-async function shrink(file) {
-  const b = await createImageBitmap(file), k = Math.min(1, 1800 / Math.max(b.width, b.height)), c = document.createElement("canvas");
-  c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
-  return new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error("사진 변환 실패")), "image/jpeg", .82));
+const jpg = (x, w, h) => { const k = Math.min(1, 1800 / Math.max(w, h)), c = document.createElement("canvas"); c.width = w * k; c.height = h * k; const g = c.getContext("2d"); if (x) g.drawImage(x, 0, 0, c.width, c.height); else { g.fillStyle = "#6f7157"; g.fillRect(0, 0, c.width, c.height); } return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("사진 변환 실패")), "image/jpeg", .82)); };
+const blank = () => jpg(null, 1200, 900); // 이 기기가 못 여는 형식이어도 원본은 올린다
+async function poster(file) {
+  const v = document.createElement("video"), url = URL.createObjectURL(file), on = n => new Promise((ok, no) => { v.addEventListener(n, ok, { once: true }); v.addEventListener("error", no, { once: true }); setTimeout(no, 8000); });
+  try { const ready = on("loadeddata"); v.muted = v.playsInline = true; v.preload = "auto"; v.src = url; v.play().catch(() => {}); await ready; v.pause(); const s = on("seeked"); v.currentTime = Math.min(.5, (v.duration || 0) / 2); await s; return await jpg(v, v.videoWidth, v.videoHeight); }
+  finally { v.removeAttribute("src"); URL.revokeObjectURL(url); }
 }
+async function shrink(file) { const b = await createImageBitmap(file); return jpg(b, b.width, b.height); }
 function backup() {
   const data = {}; KEYS.forEach(k => { const v = S.get(k, null); if (v !== null) data[k] = v; }); data.plan = plan();
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ trip: T.id, version: 1, data })], { type: "application/json" }));
@@ -670,7 +743,7 @@ const A = {
   driver: d => sheet(shead("기사님께 보여주기") + `<div class="show" lang="it">${esc(d.n && d.n !== d.q ? d.n + ", " : "")}${esc(d.q)}<small>Mi porti a questo indirizzo, per favore.</small></div>`),
   say: d => { const [i, j] = d.id.split("."), p = G.phrases[i][1][j]; sheet(shead("보여주기") + `<div class="show" lang="it">${p[0]}<small lang="ko">${p[2]}<br>${p[1]}</small></div><div class="acts"><button class="btn main" data-a="speak" data-q="${esc(p[0])}">${icon("sound")}소리로 듣기</button></div>`); },
   item: d => placeSheet(d.id), add: d => addSheet(d.id), pickDay: d => { const t = $("pt").value; addSheet(d.id, d.c, $("sheet").querySelector("form").dataset.about); $("pt").value = t; }, pickPart: d => addSheet(d.id, $("sheet").querySelector("form").dataset.date, d.c),
-  folder: () => folderSheet(), unplan: d => unplan(d.id), dayAdd: d => dayAdd(d.c), own: d => ownForm({ kind: d.id, date: d.c, about: d.id === "meal" ? "점심" : "오후" }), ownEdit: d => { const m = inPlan(d.id); if (m) ownForm({ ...m }); },
+  unplan: d => unplan(d.id), dayAdd: d => dayAdd(d.c), own: d => ownForm({ kind: d.id, date: d.c, about: d.id === "meal" ? "점심" : "오후" }), ownEdit: d => { const m = inPlan(d.id); if (m) ownForm({ ...m }); },
   ownSet: d => { const o = { ...ownRead(), [d.id]: d.c }, y = $("sheet").scrollTop; if (d.id === "about") o.time = ""; else if (o.time) o.about = ""; ownForm(o); $("sheet").scrollTop = y; },
   mate: d => { const go = () => { const [date, time, about] = d.c.split("|"), was = inPlan(d.id), { kind, title, addr } = ownOf(d.id) || {}; putPlan(d.id, { date, time, about, ...(poolOf(d.id) ? {} : { kind, title, addr, note: was?.note || "" }) }); $("sheet").close(); render(); landed(d.id, !was); toast(was ? `${C.fmt(date)}로 옮겨 같이 갑니다` : `${C.fmt(date)} 내 스케줄에 넣었습니다`); }; members().includes(mineOf()) ? go() : nameSheet(go); },
   place: d => placeSheet(d.id), locate: () => { toast("위치를 찾고 있어요"); locate(true); if (tab() === "spots") render(); },
@@ -681,7 +754,9 @@ const A = {
   },
   stamp: d => { if (!mark(d.id)) { const f = found(); delete f[d.id]; S.set("found", f); } render(); placeSheet(d.id); },
   speak: d => speak(d.q), upload: d => upload(d.id), photo: d => photoSheet(d.id), iam: d => setMe(d.id),
-  delPhoto: async d => { if (!confirm("이 사진을 삭제할까요?")) return; try { await P.del(d.id); } catch { return toast("삭제하지 못했습니다"); } album = album.filter(a => a.id !== d.id); $("sheet").close(); render(); if (code()) push({ ["photo/" + d.id]: [null, Date.now()] }); toast("삭제했습니다"); },
+  hold: () => { S.raw("hold", S.get("hold", 0) ? 0 : 1); render(); send(); }, saveAll: () => saveAll(),
+  orig: async d => { const a = album.find(x => x.id === d.id); try { const u = new URL(await origUrl(a)); u.searchParams.set("download", "1"); location.href = u; } catch { toast("원본을 받지 못했습니다"); } },
+  delPhoto: async d => { if (!confirm("삭제할까요? 원본도 함께 지워집니다.")) return; try { await P.del(d.id); await dropTodo(d.id); } catch { return toast("삭제하지 못했습니다"); } album = album.filter(a => a.id !== d.id); $("sheet").close(); render(); if (code()) push({ ["photo/" + d.id]: [null, Date.now()] }); toast("삭제했습니다"); },
   fxload: () => loadFx(true),
   fxset: () => sheet(shead("환율 직접 입력") + `<form data-f="rate"><label for="rv">1유로는 몇 원인가요?</label><input id="rv" inputmode="decimal" required value="${fx()?.rate ?? ""}"><div class="acts"><button class="btn main wide">저장</button></div></form>`),
   who: () => nameSheet(), me: d => { S.set("me", d.id); adopt(); render(); sync(); },
@@ -694,7 +769,6 @@ const A = {
   backup, restore: () => $("file").click()
 };
 const F = {
-  folder: () => { const u = $("fu").value.trim(); if (!DRIVE.test(u)) return toast("구글 드라이브 폴더 링크를 붙여 넣어 주세요"); S.set("notes", { ...S.get("notes", {}), originals: u }); $("sheet").close(); render(); toast("원본 폴더를 연결했습니다"); },
   own: () => { const { item, kind, title, date, addr, note, time, about } = ownRead(), id = item || "x-" + uid(); if (!time && !about) draft.about = "오후"; const ab = time ? "" : about || "오후";
     putPlan(id, { kind, title, addr, note, date, time: time || PARTS.find(p => p[0] === ab)[1], about: ab }); $("sheet").close(); render(); landed(id, !item); toast(item ? "저장했습니다" : `${C.fmt(date)} 내 스케줄에 넣었습니다`); },
   plan: f => { const { id, date, about } = f.dataset, t = $("pt").value, isNew = !inPlan(id); putPlan(id, { date, time: t || PARTS.find(p => p[0] === about)?.[1] || "09:00", about: t ? "" : about || "오전" }); $("sheet").close(); render(); landed(id, isNew); toast(isNew ? `${C.fmt(date)} 내 스케줄에 넣었습니다` : `${C.fmt(date)} ${t || about || "오전"}으로 바꿨습니다`.replace("후으로", "후로")); },
