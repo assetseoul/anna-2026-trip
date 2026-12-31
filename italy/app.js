@@ -45,7 +45,7 @@ const P = DB("italy-album", "p"), O = DB("italy-originals", "o");
 const ganada = (a, b) => a.localeCompare(b, "ko");
 T.members.sort(ganada);
 T.days.forEach(d => d.events.forEach(e => e.who?.sort(ganada)));
-T.bookings.forEach(b => { b.tickets?.sort((x, y) => ganada(x.who, y.who)); b.flight?.seats.sort((x, y) => ganada(x[0], y[0])); });
+T.bookings.forEach(b => { b.tickets?.sort((x, y) => ganada(x.who, y.who)); (b.flight || b.train)?.seats.sort((x, y) => ganada(x[0], y[0])); });
 const members = () => T.members.length ? T.members : S.get("members", []).sort(ganada);
 const EV = T.days.flatMap(d => d.events.map(e => ({ ...e, date: d.date, day: d, at: C.at(d.date, e.time || "23:59", e.tz || T.tz) })).sort((a, b) => a.at - b.at)); // at은 시차를 셈한 실제 순서
 const allEvents = () => EV;
@@ -212,7 +212,7 @@ function joinSheet(why, then) {
 const joinLink = () => `${location.origin}${location.pathname}#join/${code()}`;
 
 /* ── e티켓: 비공개 저장소에서 받아 이 기기에 보관해 두고 연결이 없어도 연다 ── */
-const allTickets = () => [...T.bookings.flatMap(b => b.tickets || []).flatMap(t => t.pages), ...(T.places || []).flatMap(x => x.img || []), ...T.bookings.flatMap(b => b.gallery || []).flatMap(g => g.shots || []).map(x => x[0])];
+const allTickets = () => [...T.bookings.flatMap(b => b.tickets || []).flatMap(t => [...(t.qr ? [t.qr] : []), ...t.pages]), ...(T.places || []).flatMap(x => x.img || []), ...T.bookings.flatMap(b => b.gallery || []).flatMap(g => g.shots || []).map(x => x[0])];
 async function ticketBlob(n) {
   const hit = await P.get("t:" + n); if (hit?.blob) return hit.blob;
   const blob = await (await api("?ticket=" + n)).blob(); await P.put({ id: "t:" + n, trip: T.id, ticket: true, blob }).catch(() => {}); return blob;
@@ -220,10 +220,23 @@ async function ticketBlob(n) {
 let keeping = false;
 async function keepTickets() { if (keeping) return; keeping = true; try { for (const n of new Set(allTickets())) await ticketBlob(n); } catch { keeping = false; } }
 const ticketBtns = (b, who) => {
-  const l = (b?.tickets || []).filter(t => !who || who.includes(t.who)), me = l.find(t => t.who === S.get("me", "")); if (!l.length) return "";
+  const l = (b?.tickets || []).filter(t => !who || who.includes(t.who)), me = l.find(t => t.who === S.get("me", "")); if (!l.length || l.some(t => t.qr)) return "";
   const btn = (t, text, main) => `<button${main ? ` class="btn main"` : ""} data-a="ticket" data-id="${esc(b.id)}" data-c="${esc(t.who)}">${main ? icon("ticket") : ""}${text}</button>`;
   return me || l.length === 1 ? `<div class="acts">${btn(me || l[0], "e티켓 보기", 1)}</div>${l.length > 1 ? `<div class="seg">${l.filter(t => t !== (me || l[0])).map(t => btn(t, esc(t.who))).join("")}</div>` : ""}` : `<h3 style="margin-top:22px">e티켓 보기</h3><div class="seg">${l.map(t => btn(t, esc(t.who))).join("")}</div>`;
 };
+/* 기차표: 카드를 열면 내 QR이 맨 위에 바로 보이고, 이름을 누르면 그 사람 것으로 바뀐다 */
+const qrUrl = new Map();
+const qrHtml = (b, who) => {
+  const l = (b?.tickets || []).filter(t => t.qr); if (!l.length) return "";
+  if (!code()) return `<div class="acts"><button class="btn main" data-a="qrJoin" data-id="${esc(b.id)}">${icon("ticket")}QR 보기</button></div>`;
+  const t = l.find(x => x.who === who) || l.find(x => x.who === S.get("me", "")) || l[0], seat = b.train?.seats.find(x => x[0] === t.who)?.[1];
+  return `<section class="qr"><div class="seg sm" role="group" aria-label="누구의 QR인지 고르기">${l.map(x => `<button data-a="qr" data-id="${esc(b.id)}" data-c="${esc(x.who)}" aria-pressed="${x === t}">${esc(x.who)}</button>`).join("")}</div><div class="qrbox" data-qr="${esc(t.qr)}"><div class="sk" role="status" aria-label="QR을 여는 중"></div></div><p><b>${esc(t.who)}</b>${seat ? `<span class="num">${esc(b.train.coach)} ${esc(seat)}</span>` : ""}</p><div class="acts"><button class="btn" data-a="ticket" data-id="${esc(b.id)}" data-c="${esc(t.who)}">${icon("ticket")}e티켓 전체 보기</button></div></section>`;
+};
+async function qrDraw() {
+  const box = $("sheetBody").querySelector("[data-qr]"); if (!box) return; const n = box.dataset.qr, who = box.nextElementSibling.querySelector("b").textContent;
+  try { if (!qrUrl.has(n)) qrUrl.set(n, URL.createObjectURL(await ticketBlob(n))); if (box.isConnected) box.innerHTML = `<img src="${qrUrl.get(n)}" alt="${esc(who)} 기차표 QR" draggable="false">`; }
+  catch { if (box.isConnected) box.innerHTML = `<p>QR을 받지 못했습니다. 인터넷에 연결한 뒤 다시 열어 주세요.</p>`; }
+}
 /* 두 손가락으로 벌리고 오므려 확대한다. 한 손가락은 그대로 스크롤이고, 두 번 두드리면 그 자리를 확대하거나 되돌린다 */
 function pinch(box) {
   const page = box.firstElementChild, MAX = 5; let z = 1, from = null, tap = null;
@@ -900,27 +913,27 @@ const acts = e => {
     e.phone && ["a", "phone", "전화", `href="tel:${esc(e.phone)}"`], /^https:\/\//.test(e.url || "") && ["a", "web", "홈페이지", `href="${esc(e.url)}" target="_blank" rel="noopener"`]].filter(Boolean);
   return l.length ? `<div class="qa">${l.map(([t, i, n, a]) => `<${t} ${a}>${icon(i)}<span>${n}</span></${t}>`).join("")}</div>` : "";
 };
-/* 항공권: 구간은 탑승권처럼, 좌석과 수하물은 표로 보여준다. no를 주면 그 구간만, who를 주면 그 사람들만 */
+/* 항공권과 기차표: 구간은 탑승권처럼, 좌석과 수하물은 표로 보여준다. no를 주면 그 구간만, who를 주면 그 사람들만 */
 const flightHtml = (f, no, who) => {
   const end = ([code, city, term], [date, time], cls) => `<div class="${cls}"><span class="small">${esc(city)}</span><b>${code}</b><strong class="num">${time}</strong><span class="small mute">${C.fmt(date)}</span><span class="small mute">${term}</span></div>`;
   const legs = f.legs.filter(l => !no || l.no === no), seats = f.seats.filter(x => !who || who.includes(x[0]));
-  return `<div class="pass">${legs.map((l, i) => `<section><p class="ph1"><b>${l.no}</b><span class="mute">${f.air}</span></p><div class="leg">${end(l.from, l.dep, "")}<div class="air">${icon("flight")}<span class="small mute">${l.dur}</span></div>${end(l.to, l.arr, "r")}</div></section>${l.stop && i < legs.length - 1 ? `<p class="stop">${l.stop}</p>` : ""}`).join("")}
+  return `<div class="pass${f.rail ? " rail-p" : ""}">${legs.map((l, i) => `<section><p class="ph1"><b>${l.no}</b><span class="mute">${f.air}</span></p><div class="leg">${end(l.from, l.dep, "")}<div class="air">${icon(f.rail ? "train" : "flight")}<span class="small mute">${l.dur}</span></div>${end(l.to, l.arr, "r")}</div></section>${l.stop && i < legs.length - 1 ? `<p class="stop">${l.stop}</p>` : ""}`).join("")}
   <dl class="seats">${seats.map(([n, s]) => `<div><dt>${esc(n)}</dt><dd class="${s ? "num" : "mute"}">${s || "미지정"}</dd></div>`).join("")}</dl>
-  <dl class="kv"><div><dt>좌석 등급</dt><dd>${f.cabin}</dd></div><div><dt>위탁수하물</dt><dd>${f.bag}</dd></div></dl></div><p class="small mute" style="margin-top:12px">시각은 모두 현지 시각입니다.${f.note ? " " + esc(f.note) : ""}</p>`;
+  <dl class="kv">${(f.rows || [["좌석 등급", f.cabin], ["위탁수하물", f.bag]]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div><p class="small mute" style="margin-top:12px">시각은 모두 현지 시각입니다.${f.note ? " " + esc(f.note) : ""}</p>`;
 };
 function eventSheet(id) {
   const e = allEvents().find(x => x.id === id); if (!e) return;
   const bk = T.bookings.find(b => b.id === e.book), no = bk?.flight && e.it.split(",")[0];
-  sheet(shead(esc(e.title), `${C.fmt(e.date)} ${esc(e.about || e.time || "")}${TZ[e.tz] ? ` (${TZ[e.tz]} 시각)` : ""}`) + `${no ? flightHtml(bk.flight, no, e.who) : `${e.it ? `<p lang="it">${esc(e.it)}</p>` : ""}${e.addr ? `<p class="mute" lang="it">${esc(e.addr)}</p>` : ""}${e.who ? `<p style="margin-top:12px">${esc(e.who.join(", "))}</p>` : ""}${e.note ? `<p style="margin-top:12px">${esc(e.note)}</p>` : ""}`}${e.todo ? `<div class="acts"><button class="btn main" data-a="item" data-id="${esc(e.todo)}">${icon("food")}식당 이야기 보기</button></div>` : ""}${L.some(p => p.id === e.place) ? `<div class="acts"><button class="btn main" data-a="place" data-id="${esc(e.place)}">${icon("sight")}명소 카드 보기</button></div>` : ""}${bk?.kind === "stay" && stays().some(b => b.id === bk.id && b.addr) ? `<div class="acts"><button class="btn main" data-a="booking" data-id="${esc(bk.id)}">${icon("stay")}숙소 둘러보기</button></div>` : ""}${ticketBtns(T.bookings.find(b => b.id === e.book), e.who)}${acts(e)}
-  <label for="note">메모</label><textarea id="note" data-k="notes" data-id="${esc(e.id)}" placeholder="${code() ? "가족 모두에게 보입니다" : "이 기기에만 저장됩니다"}">${esc(S.get("notes", {})[e.id])}</textarea><div class="acts"><button class="btn" data-a="upload" data-id="${esc(e.id)}">${icon("album")}사진 올리기</button></div>${shots(e.id)}`, "event:" + id, () => eventSheet(id));
+  sheet(shead(esc(e.title), `${C.fmt(e.date)} ${esc(e.about || e.time || "")}${TZ[e.tz] ? ` (${TZ[e.tz]} 시각)` : ""}`) + `${bk?.train ? qrHtml(bk) + flightHtml(bk.train) + (e.note ? `<p style="margin-top:12px">${esc(e.note)}</p>` : "") : no ? flightHtml(bk.flight, no, e.who) : `${e.it ? `<p lang="it">${esc(e.it)}</p>` : ""}${e.addr ? `<p class="mute" lang="it">${esc(e.addr)}</p>` : ""}${e.who ? `<p style="margin-top:12px">${esc(e.who.join(", "))}</p>` : ""}${e.note ? `<p style="margin-top:12px">${esc(e.note)}</p>` : ""}`}${e.todo ? `<div class="acts"><button class="btn main" data-a="item" data-id="${esc(e.todo)}">${icon("food")}식당 이야기 보기</button></div>` : ""}${L.some(p => p.id === e.place) ? `<div class="acts"><button class="btn main" data-a="place" data-id="${esc(e.place)}">${icon("sight")}명소 카드 보기</button></div>` : ""}${bk?.kind === "stay" && stays().some(b => b.id === bk.id && b.addr) ? `<div class="acts"><button class="btn main" data-a="booking" data-id="${esc(bk.id)}">${icon("stay")}숙소 둘러보기</button></div>` : ""}${ticketBtns(T.bookings.find(b => b.id === e.book), e.who)}${acts(e)}
+  <label for="note">메모</label><textarea id="note" data-k="notes" data-id="${esc(e.id)}" placeholder="${code() ? "가족 모두에게 보입니다" : "이 기기에만 저장됩니다"}">${esc(S.get("notes", {})[e.id])}</textarea><div class="acts"><button class="btn" data-a="upload" data-id="${esc(e.id)}">${icon("album")}사진 올리기</button></div>${shots(e.id)}`, "event:" + id, () => eventSheet(id)); qrDraw();
 }
 const putBook = (id, v) => { const o = S.get("book", {}); let was = {}; try { was = JSON.parse(o[id] || "{}"); } catch { /* 새로 적는다 */ } o[id] = JSON.stringify({ ...was, ...v }); S.set("book", o); render(); };
 const bkRead = () => $("bn") ? { name: $("bn").value.trim(), addr: $("ba").value.trim(), phone: $("bp").value.trim() } : {};
 function bookSheet(id) {
   const b = books().find(x => x.id === id); if (!b) return; const stay = b.kind === "stay", share = code() ? "가족 모두에게 보입니다." : "이 기기에만 저장됩니다.";
-  sheet(shead(esc(bkName(b)), esc(b.when || "")) + `${b.flight ? flightHtml(b.flight) : `<div class="seg" role="group" aria-label="예약 상태">${STS.map(s => `<button data-a="bkSet" data-id="${esc(id)}" data-c="${s}" aria-pressed="${s === b.status}">${s}</button>`).join("")}</div>`}${due(b)}${b.detail ? `<p style="margin-top:12px">${esc(b.detail)}</p>` : ""}${b.addr ? `<p class="mute" lang="it" style="margin-top:8px">${esc(b.addr)}</p>` : ""}${b.todo ? `<div class="acts"><button class="btn main" data-a="item" data-id="${esc(b.todo)}">${icon("food")}식당 이야기 보기</button></div>` : ""}${ticketBtns(b)}${stay ? goStay(b) : ""}${acts({ ...b, it: b.name || b.it })}
+  sheet(shead(esc(bkName(b)), esc(b.when || "")) + `${b.flight ? flightHtml(b.flight) : b.train ? qrHtml(b) + flightHtml(b.train) : `<div class="seg" role="group" aria-label="예약 상태">${STS.map(s => `<button data-a="bkSet" data-id="${esc(id)}" data-c="${s}" aria-pressed="${s === b.status}">${s}</button>`).join("")}</div>`}${due(b)}${b.detail ? `<p style="margin-top:12px">${esc(b.detail)}</p>` : ""}${b.addr ? `<p class="mute" lang="it" style="margin-top:8px">${esc(b.addr)}</p>` : ""}${b.todo ? `<div class="acts"><button class="btn main" data-a="item" data-id="${esc(b.todo)}">${icon("food")}식당 이야기 보기</button></div>` : ""}${ticketBtns(b)}${stay ? goStay(b) : ""}${acts({ ...b, it: b.name || b.it })}
   ${stay ? `<form data-f="book" data-id="${esc(id)}"><label for="bn">숙소 이름</label><input id="bn" maxlength="80" autocomplete="off" value="${esc(b.name)}"><label for="ba">이탈리아어 주소</label><input id="ba" maxlength="160" autocomplete="off" placeholder="예: Via Nazionale 1, 00184 Roma" value="${esc(b.addr)}"><label for="bp">전화번호</label><input id="bp" type="tel" maxlength="30" autocomplete="off" placeholder="예: +39 06 1234 5678" value="${esc(b.phone)}"><p class="small mute">${share} 예약번호와 금액은 적지 마세요.</p><div class="acts"><button class="btn main wide">저장</button></div></form>` : ""}
-  <label for="ref">예약번호와 메모</label><textarea id="ref" data-k="refs" data-id="${esc(b.id)}" placeholder="이 기기에만 저장돼요">${esc(S.get("refs", {})[b.id])}</textarea><p class="small mute">인터넷에 올라가지 않고 이 기기에만 남아요.</p>`);
+  <label for="ref">예약번호와 메모</label><textarea id="ref" data-k="refs" data-id="${esc(b.id)}" placeholder="이 기기에만 저장돼요">${esc(S.get("refs", {})[b.id])}</textarea><p class="small mute">인터넷에 올라가지 않고 이 기기에만 남아요.</p>`, "book:" + id, () => bookSheet(id)); qrDraw();
 }
 const itVoice = () => window.speechSynthesis?.getVoices().find(v => v.lang.replace("_", "-").startsWith("it"));
 function speak(t, lang = "it-IT", end) {
@@ -1080,6 +1093,8 @@ const A = {
   vote: d => { const me = S.get("me", ""); if (!members().includes(me)) return nameSheet(() => A.vote(d)); const v = S.get("votes", {}); v[d.id] = v[d.id] || {}; v[d.id][me] === d.c ? delete v[d.id][me] : v[d.id][me] = d.c; S.set("votes", v); render(); },
   delMember: d => { if (S.get("me", "") === d.id) S.set("me", ""); S.set("members", members().filter(m => m !== d.id)); render(); },
   ticket: d => ticketSheet(d.id, d.c),
+  qr: d => { const s = $("sheetBody").querySelector(".qr"); s.outerHTML = qrHtml(T.bookings.find(b => b.id === d.id), d.c); qrDraw(); },
+  qrJoin: d => joinSheet("기차표에는 예약번호가 있어서 가족 코드를 입력한 기기에서만 열립니다.", () => bookSheet(d.id)),
   retrip: () => { tripAt = 0; return sync(); }, retry: () => { album.forEach(a => { delete a.bad; delete a.fail; }); todo.forEach(o => { delete o.fail; }); render(); toast("다시 올리고 있습니다"); sync(); send(); },
   bkSet: d => { putBook(d.id, { ...bkRead(), status: d.c }); const y = $("sheet").scrollTop; bookSheet(d.id); $("sheet").scrollTop = y; toast(`${d.c}${d.c === "예약 예정" || d.c === "미예약" ? "으로" : "로"} 바꿨습니다`); },
   join: () => joinSheet("가족에게 받은 코드를 적어 주세요."),
