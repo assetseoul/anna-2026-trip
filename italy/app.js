@@ -454,6 +454,8 @@ const innAt = st => { const e = st.children[Math.round(st.scrollLeft / st.client
 
 /* ── 명소: 볼거리, 먹을거리, 할 거리, 산책, 근교를 한 메뉴에 모은다. 담으면 내 스케줄로 간다 ── */
 const KIND = { see: ["see", "See", "볼거리"], eat: ["food", "Eat", "먹을거리"], do: ["star", "Do", "할 거리"], walk: ["foot", "Walk", "산책"], trip: ["route", "Trip", "근교"], dine: ["chef", "Michelin", "미슐랭"], fav: ["thumb", "Best", "소문난 맛집"], shop: ["shop", "Shop", "장 볼 곳"] };
+const FOOD = { fav: "소문난 맛집", dine: "미슐랭", eat: "꼭 맛볼 것" }; // Eat 하나로 모아 보여 주고 안에서 나눈다
+const SECT = ["see", "fav", "dine", "eat", "do", "walk", "trip", "shop"];
 const ROUTE = ["roma", "firenze", "bologna", "modena", "milano", "verona", "venezia"];
 const mix = l => { const n = {}; return l.map(x => [n[x.kind] = (n[x.kind] || 0) + 1, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }; // 종류를 번갈아 섞는다
 let lastCity = "";
@@ -733,16 +735,17 @@ const V = {
     const f = found(), all = ROUTE.filter(c => POOL.some(x => x.city === c && daysFor(x).length)), cs = all.length ? all : ROUTE, [city, kind] = (arg || "").split(".");
     const now = T.days.find(d => d.date === C.nowIn(T.tz).date), today = here?.city || POOL.find(x => x.cityIt === cityOf(now?.city)?.it)?.city;
     const c = [city, lastCity, today].find(x => cs.includes(x)) || cs[0]; lastCity = c;
-    const l = POOL.filter(x => x.city === c), kinds = Object.entries(KIND).filter(([k]) => l.some(x => x.kind === k)), one = kinds.find(([k]) => k === kind), n = sched(mineOf()).length, loved = l.map(x => [x, fans(x.id).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]), wishOn = kind === "wish";
+    const l = POOL.filter(x => x.city === c), kinds = SECT.filter(k => l.some(x => x.kind === k)), foods = kinds.filter(k => FOOD[k]), sub = kind === "must" ? "eat" : kind, food = kind === "eat" || foods.includes(sub), one = food || kinds.includes(kind), pickd = kind === "eat" ? foods.flatMap(k => l.filter(x => x.kind === k)) : l.filter(x => x.kind === sub), n = sched(mineOf()).length, loved = l.map(x => [x, fans(x.id).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0]), wishOn = kind === "wish";
     const near = !arg && pos && L.map(p => [p, dist(pos, p)]).sort((a, b) => a[1] - b[1]).slice(0, 5).filter(x => x[1] < 30000).map(x => x[0]);
     return top("명소", "가까이 가면 카드가 열립니다.", (watch === null || !pos ? `<button class="rb soft${watch === null ? " ping" : ""}" data-a="locate" aria-label="내 위치로 찾기"${watch !== null ? ' aria-busy="true"' : ""}>${icon("pin")}</button>` : "") + round("cal", `내 스케줄 ${n}개`, "mine", n)) + `<div class="wrap">
     ${near && !near.length ? `<p class="mute" style="margin-top:14px">30km 안에는 명소가 없습니다. 이탈리아에 도착하면 가까운 순서로 보여드립니다.</p>` : ""}</div>
     ${near?.length ? `<div class="ch"><h2>내 주변</h2></div><div class="rail">${near.map(card).join("")}</div>` : ""}
     <div class="wrap"><div class="seg big">${cs.map(k => `<button data-a="go" data-to="spots/${k}" aria-pressed="${k === c}">${window.TODO.find(x => x.city === k).cityName}</button>`).join("")}</div>
-    <div class="seg sm" lang="en"><button data-a="go" data-to="spots/${c}" aria-pressed="${!one && !wishOn}">All</button>${loved.length || wishOn ? `<button data-a="go" data-to="spots/${c}.wish" aria-pressed="${wishOn}">${icon("heart")}Wish</button>` : ""}${kinds.map(([k, v]) => `<button data-a="go" data-to="spots/${c}.${k}" aria-pressed="${k === kind}">${icon(v[0])}${v[1]}</button>`).join("")}</div>
-    ${T.maybe?.[c] ? `<p class="mute" style="margin-top:20px">${T.maybe[c]}</p>` : ""}${one ? `<div class="dg">${l.filter(x => x.kind === kind).map(dcard).join("")}</div>` : ""}</div>
+    <div class="seg sm" lang="en"><button data-a="go" data-to="spots/${c}" aria-pressed="${!one && !wishOn}">All</button>${loved.length || wishOn ? `<button data-a="go" data-to="spots/${c}.wish" aria-pressed="${wishOn}">${icon("heart")}Wish</button>` : ""}${Object.keys(KIND).filter(k => k === "eat" ? foods.length : !FOOD[k] && kinds.includes(k)).map(k => `<button data-a="go" data-to="spots/${c}.${k}" aria-pressed="${k === "eat" ? food : k === kind}">${icon(KIND[k][0])}${KIND[k][1]}</button>`).join("")}</div>
+    ${food && foods.length > 1 ? `<div class="seg sm sub">${[["eat", "모두", foods], ...foods.map(k => [k === "eat" ? "must" : k, FOOD[k], [k]])].map(([k, t, g]) => `<button data-a="go" data-to="spots/${c}.${k}" aria-pressed="${k === kind}">${t} <span class="num">${l.filter(x => g.includes(x.kind)).length}</span></button>`).join("")}</div>` : ""}
+    ${T.maybe?.[c] ? `<p class="mute" style="margin-top:20px">${T.maybe[c]}</p>` : ""}${one ? `<div class="dg${pickd.some(x => x.hours) ? " eq" : ""}">${pickd.map(dcard).join("")}</div>` : ""}</div>
     ${wishOn ? `<div class="wrap">${loved.length ? `<div class="dg">${loved.map(dcard).join("")}</div>` : `<p class="mute" style="margin-top:24px">아직 찜한 곳이 없습니다.</p>`}</div>` : ""}
-    ${one || wishOn ? "" : kinds.map(([k, v]) => { const g = l.filter(x => x.kind === k); return `<div class="ch"><h2>${v[2]} <span class="mute num">${g.length}</span></h2>${g.length > 2 ? `<button class="more" data-a="go" data-to="spots/${c}.${k}">모두 보기</button>` : ""}</div><div class="rail small3">${g.map(dcard).join("")}</div>`; }).join("")}
+    ${one || wishOn ? "" : kinds.map(k => { const g = l.filter(x => x.kind === k); return `<div class="ch"><h2>${FOOD[k] || KIND[k][2]} <span class="mute num">${g.length}</span></h2>${g.length > 2 ? `<button class="more" data-a="go" data-to="spots/${c}.${k === "eat" ? "must" : k}">모두 보기</button>` : ""}</div><div class="rail small3">${g.map(dcard).join("")}</div>`; }).join("")}
     <p class="small mute wrap" style="margin-top:32px">${L.length}곳 중 ${L.filter(p => f[p.id]).length}곳을 다녀왔습니다. 도착 확인은 앱을 열어 둔 동안에만 되고, 위치는 이 기기 밖으로 보내지 않습니다.</p>`;
   },
   mine(arg) {

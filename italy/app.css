@@ -154,6 +154,7 @@ h2{margin:64px 0 18px}.ch{align-items:center}.ch h2{margin-bottom:18px}.wrap>h2:
 .seg button,.seg.sm button{flex:none;white-space:nowrap;min-height:44px;padding:8px 0;border-radius:0;background:none;box-shadow:none;color:var(--mute);font-size:16px;font-weight:500;border-bottom:2px solid transparent}
 .seg [aria-pressed=true],.seg.sm [aria-pressed=true]{background:none;color:var(--ink);font-weight:650;border-color:var(--ink)}
 .seg.big{margin-top:20px}.seg.big button{font-size:22px;letter-spacing:-.02em;border:0}.seg.sm{gap:22px;margin-top:6px}.seg.sm button{gap:6px;font-size:15px;border:0}.seg.sm svg{width:20px;height:20px}
+.seg.sub{gap:18px;margin-top:0}.seg.sm.sub button{font-size:14px;gap:4px}
 #sheetBody .seg{margin:14px -20px 0;padding:0 20px}
 /* 동그란 유리 버튼 */
 .cr{display:flex;gap:10px;flex:none}.rb{position:relative;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:inherit;background:linear-gradient(160deg,light-dark(#ffffff80,#ffffff24),light-dark(#ffffff33,#ffffff0d));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 1px var(--gl),inset 0 0 0 .5px var(--gl),0 4px 16px var(--gs)}
@@ -306,3 +307,5 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 figure{margin:0 -24px 22px}figure img{display:block;width:100%;background:var(--soft)}figcaption{padding:9px 24px 0;font-size:15px;color:var(--mute)}
 #sheetBody .inn h2{margin:6px 0 10px}
 .pc.innc .t{padding:0 20px 20px}.pc.innc .t b{font-size:30px;margin-bottom:6px}.innc+.addr{margin-top:18px}
+.dg.eq .dc:nth-child(n){grid-column:auto}.dg.eq .dc:nth-child(n) .t{font-size:17px;padding:16px}.dg.eq .dc:nth-child(n) .t small{font-size:14px}.dg.eq .dc:nth-child(n) .add{right:8px;top:8px}.dg.eq .dc:nth-child(n) .pc{aspect-ratio:3/4}.dg.eq:has(.aw+.aw) .dc:nth-child(n) .pc{aspect-ratio:3/4.6}/* 음식점 목록은 카드 크기를 모두 같게 */
+@media(max-width:359px){.dg.eq .dc:nth-child(n) .pc{aspect-ratio:3/5.3}.dg.eq:has(.aw+.aw) .dc:nth-child(n) .pc{aspect-ratio:3/5.8}}
