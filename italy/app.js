@@ -37,7 +37,7 @@ const DB = (name, st) => {
       t.oncomplete = () => { db.close(); ok(q.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); };
     });
   };
-  return { all: () => run("readonly", s => s.getAll()), put: v => run("readwrite", s => s.put(v, v.id)), del: k => run("readwrite", s => s.delete(k)) };
+  return { all: () => run("readonly", s => s.getAll()), get: k => run("readonly", s => s.get(k)), put: v => run("readwrite", s => s.put(v, v.id)), del: k => run("readwrite", s => s.delete(k)) };
 };
 const P = DB("italy-album", "p"), O = DB("italy-originals", "o");
 
@@ -92,10 +92,14 @@ const aw = x => [x, ...(x.also || [])].map(aw1).join("");
 const dine = id => window.TODO.find(x => x.id === id && x.hours);
 const keptUrl = new Map(), keptImg = n => `<img ${keptUrl.has(n) ? `src="${keptUrl.get(n)}" class="ok"` : `data-t="${esc(n)}"`} alt="">`; // 가족에게만 보이는 사진. e티켓처럼 비공개 저장소에서 받는다
 const mineCard = id => T.places?.find(x => x.id === id);
-const pic = id => mineCard(id) ? (n => n ? `<span class="pic">${keptImg(n)}</span>` : `<span class="pic plate ashop"></span>`)(mineCard(id).img) : dine(id) && !PH[id] ? `<span class="pic plate a${dine(id).award || dine(id).why}"></span>` : `<span class="pic"><img src="${src(id)}" alt="" loading="lazy"${loaded.has(src(id)) ? ' class="ok"' : ""}></span>`;
+const POOL_BY = new Map(POOL.map(x => [x.id, x]));
+const kept = id => POOL_BY.get(id)?.img; // 가게가 직접 찍은 사진은 가족 저장소에만 있고, 이름은 trip.json 에 적혀 있다
+const hue = id => mineCard(id) ? "ashop" : `a${dine(id)?.award || dine(id)?.why || ""}`;
+const hasPic = id => !!(kept(id) || PH[id]);
+const pic = id => kept(id) ? `<span class="pic" data-h="${hue(id)}">${keptImg(kept(id))}</span>` : mineCard(id) || dine(id) && !PH[id] ? `<span class="pic plate ${hue(id)}"></span>` : `<span class="pic"><img src="${src(id)}" alt="" loading="lazy"${loaded.has(src(id)) ? ' class="ok"' : ""}></span>`;
 const imgDone = e => { if (e.target.tagName === "IMG") { e.target.classList.add("ok"); if (e.type === "load") loaded.add(e.target.getAttribute("src")); } };
 document.addEventListener("load", imgDone, true); document.addEventListener("error", imgDone, true);
-const credit = id => { const c = PH[id]; return c ? `<p class="credit">${c.of ? `이 가게에서 찍은 사진이 아니라 ${c.of} 참고 사진입니다. ` : ""}사진 <a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.by)}</a>, ${c.lu ? `<a href="${esc(c.lu)}" target="_blank" rel="noopener">${esc(c.lic)}</a>` : esc(c.lic)}. 크기를 줄이고 잘라 썼습니다.</p>` : mineCard(id)?.credit ? `<p class="credit">${esc(mineCard(id).credit)}</p>` : ""; };
+const credit = id => { const c = PH[id]; return c ? `<p class="credit">${c.of ? `이 가게에서 찍은 사진이 아니라 ${c.of} 참고 사진입니다. ` : ""}사진 <a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.by)}</a>, ${c.lu ? `<a href="${esc(c.lu)}" target="_blank" rel="noopener">${esc(c.lic)}</a>` : esc(c.lic)}. 크기를 줄이고 잘라 썼습니다.</p>` : POOL_BY.get(id)?.imgFrom ? `<p class="credit">사진 출처 <a href="${esc(POOL_BY.get(id).imgFrom)}" target="_blank" rel="noopener">${esc(new URL(POOL_BY.get(id).imgFrom).hostname.replace(/^www\./, ""))}</a>. 크기를 줄이고 잘라 썼습니다.</p>` : mineCard(id)?.credit ? `<p class="credit">${esc(mineCard(id).credit)}</p>` : ""; };
 const cityPhoto = c => { const l = window.PLACES.filter(p => p.cityIt === c?.it); return c?.photo || l[0]?.id || "hero"; };
 
 /* ── 가족 공유: 칸마다 [값, 시각]을 두고 나중 것이 이긴다. 연결이 없으면 out에 모아 두었다가 보낸다 ── */
@@ -210,7 +214,7 @@ const joinLink = () => `${location.origin}${location.pathname}#join/${code()}`;
 /* ── e티켓: 비공개 저장소에서 받아 이 기기에 보관해 두고 연결이 없어도 연다 ── */
 const allTickets = () => [...T.bookings.flatMap(b => b.tickets || []).flatMap(t => t.pages), ...(T.places || []).flatMap(x => x.img || []), ...T.bookings.flatMap(b => b.gallery || []).flatMap(g => g.shots || []).map(x => x[0])];
 async function ticketBlob(n) {
-  const hit = (await P.all()).find(x => x.id === "t:" + n); if (hit?.blob) return hit.blob;
+  const hit = await P.get("t:" + n); if (hit?.blob) return hit.blob;
   const blob = await (await api("?ticket=" + n)).blob(); await P.put({ id: "t:" + n, trip: T.id, ticket: true, blob }).catch(() => {}); return blob;
 }
 let keeping = false;
@@ -342,7 +346,7 @@ async function saveAll() {
 async function photoBlob(a) { if (!a.blob) { a.blob = await (await api("?photo=" + a.id)).blob(); P.put(a).catch(() => {}); } return a; }
 const seen = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return; seen.unobserve(e.target); const n = e.target.dataset.t;
-  if (n) return void ticketBlob(n).then(b => { if (!keptUrl.has(n)) keptUrl.set(n, URL.createObjectURL(b)); e.target.src = keptUrl.get(n); }, () => {});
+  if (n) return void ticketBlob(n).then(b => { if (!keptUrl.has(n)) keptUrl.set(n, URL.createObjectURL(b)); e.target.src = keptUrl.get(n); }, () => { const b = e.target.parentNode; if (b?.dataset.h) { b.classList.add("plate", b.dataset.h); e.target.remove(); } }); // 받지 못하면 색 카드로 보인다
   const a = album.find(x => x.id === e.target.dataset.l);
   if (a) photoBlob(a).then(() => { e.target.src = urlOf(a); }, () => {});
 }), { rootMargin: "300px" });
@@ -566,7 +570,7 @@ function addSheet(id, date, about) {
   ${away(x, d.date) ? `<p class="mute" style="margin-top:14px">${away(x, d.date)}입니다.</p>` : ""}
   <form data-f="plan" data-id="${id}" data-date="${d.date}" data-about="${esc(a)}"><label for="pt">정확한 시간 (선택)</label><input id="pt" type="time" value="${m && !m.about && about == null ? m.time : ""}"><div class="acts"><button class="btn main wide">${m ? "바꾸기" : "넣기"}</button>${m ? `<button type="button" class="btn" data-a="unplan" data-id="${id}">빼기</button>` : ""}</div></form>`);
 }
-const planRow = m => { const x = cardOf(m), shot = x.own && album.find(a => a.place === x.id), b = m.all && mateBtn(m); return `<li class="row plan"><button class="grow" style="display:flex;gap:18px" data-a="item" data-id="${x.id}"><span class="time">${m.about || m.time}</span>${x.own ? `<span class="ph${shot ? " th" : " ic"}">${shot ? imgOf(shot) : icon(OWN[x.kind][0])}</span>` : `<span class="ph${x.hours && !PH[x.id] ? " ic" : ""}">${x.hours && !PH[x.id] ? icon(mark1(x)) : pic(x.id)}</span>`}<span class="grow"><h3>${x.name}</h3>${m.fix ? `<p class="small win">함께 가기로 했습니다</p>` : m.all ? `<p class="small mute">${esc(whoText(m.all))}</p>` : x.own ? (x.addr ? `<p class="small mute">${esc(x.addr)}</p>` : "") : `<p class="small mute" lang="it">${esc(x.it)}</p>`}${closed(x, m.date) ? `<p class="small red">쉬는 날일 수 있습니다</p>` : ""}</span></button>${m.fix ? `<button class="edit" data-a="go" data-to="slot/${m.slot.id}" aria-label="${slotName(m.slot)} 다시 정하기">${icon("cal")}</button>` : b || `<button class="edit" data-a="${x.own ? "ownEdit" : "add"}" data-id="${x.id}" aria-label="${x.name} 시간 바꾸기">${icon("cal")}</button>`}</li>`; };
+const planRow = m => { const x = cardOf(m), shot = x.own && album.find(a => a.place === x.id), b = m.all && mateBtn(m); return `<li class="row plan"><button class="grow" style="display:flex;gap:18px" data-a="item" data-id="${x.id}"><span class="time">${m.about || m.time}</span>${x.own ? `<span class="ph${shot ? " th" : " ic"}">${shot ? imgOf(shot) : icon(OWN[x.kind][0])}</span>` : `<span class="ph${x.hours && !hasPic(x.id) ? " ic" : ""}">${x.hours && !hasPic(x.id) ? icon(mark1(x)) : pic(x.id)}</span>`}<span class="grow"><h3>${x.name}</h3>${m.fix ? `<p class="small win">함께 가기로 했습니다</p>` : m.all ? `<p class="small mute">${esc(whoText(m.all))}</p>` : x.own ? (x.addr ? `<p class="small mute">${esc(x.addr)}</p>` : "") : `<p class="small mute" lang="it">${esc(x.it)}</p>`}${closed(x, m.date) ? `<p class="small red">쉬는 날일 수 있습니다</p>` : ""}</span></button>${m.fix ? `<button class="edit" data-a="go" data-to="slot/${m.slot.id}" aria-label="${slotName(m.slot)} 다시 정하기">${icon("cal")}</button>` : b || `<button class="edit" data-a="${x.own ? "ownEdit" : "add"}" data-id="${x.id}" aria-label="${x.name} 시간 바꾸기">${icon("cal")}</button>`}</li>`; };
 
 /* 직접 넣는 카드: 종류 고르기, 적기, 보기 */
 function dayAdd(date) {
@@ -990,7 +994,7 @@ function landed(id, isNew) { // 담은 카드의 사진이 내 스케줄 단추�
   move(add.parentNode.querySelector("img"), [{ transform: "scale(1.09)" }, { transform: "scale(1)" }], { duration: 620, easing: "ease-out" });
   if (!to || !isNew || calm.matches) return;
   const a = add.parentNode.getBoundingClientRect(), b = to.getBoundingClientRect(); if (a.bottom < 0 || a.top > innerHeight) return pop(to);
-  const f = document.createElement("div"), k = Math.min(a.width, 150); f.className = "fly"; f.style.cssText = `left:${a.left + (a.width - k) / 2}px;top:${a.top + (a.height - k) / 2}px;width:${k}px;height:${k}px;${dine(id) && !PH[id] ? "background-color:#4a5030" : `background-image:url(${src(id)})`}`; document.body.append(f);
+  const f = document.createElement("div"), k = Math.min(a.width, 150); f.className = "fly"; f.style.cssText = `left:${a.left + (a.width - k) / 2}px;top:${a.top + (a.height - k) / 2}px;width:${k}px;height:${k}px;${kept(id) ? (u => u ? `background-image:url(${u})` : "background-color:#4a5030")(keptUrl.get(kept(id))) : dine(id) && !PH[id] ? "background-color:#4a5030" : `background-image:url(${src(id)})`}`; document.body.append(f);
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = Math.max(b.top, -60) + b.height / 2 - (a.top + a.height / 2);
   f.animate([{ transform: "scale(.7)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .22 }, { transform: `translate(${dx * .55}px,${dy * .55 - 46}px) scale(.55)`, opacity: 1, offset: .62 }, { transform: `translate(${dx}px,${dy}px) scale(.1)`, opacity: .3 }], { duration: 760, easing: "cubic-bezier(.5,0,.3,1)" }).finished.catch(() => {}).then(() => { f.remove(); pop(to, .7); pop(to.querySelector("b"), 0); });
 }
