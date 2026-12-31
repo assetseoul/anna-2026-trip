@@ -199,7 +199,7 @@ async function join(c, quiet) {
 let afterJoin = null;
 function joinSheet(why, then) {
   afterJoin = then || null;
-  sheet(shead("가족 코드 입력") + `<p style="margin-top:8px">${why}</p><form data-f="join"><label for="jc">가족 코드</label><input id="jc" required autocomplete="off" autocapitalize="none" spellcheck="false"><div class="acts"><button class="btn main wide">연결</button></div></form><p class="small mute" style="margin-top:14px">한 번만 입력하면 됩니다. ${album.some(a => !a.up) ? "이 기기 앨범에 있는 사진도 가족에게 공유됩니다." : ""}</p>`);
+  sheet(shead("가족 코드 입력") + `<p style="margin-top:8px">${why}</p><form data-f="join"><label for="jc">가족 코드</label><input id="jc" required inputmode="numeric" enterkeyhint="go" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="acts"><button class="btn main wide">연결</button></div></form><p class="small mute" style="margin-top:14px">한 번만 입력하면 됩니다. ${album.some(a => !a.up) ? "이 기기 앨범에 있는 사진도 가족에게 공유됩니다." : ""}</p>`);
 }
 const joinLink = () => `${location.origin}${location.pathname}#join/${code()}`;
 
