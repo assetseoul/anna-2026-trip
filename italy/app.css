@@ -252,3 +252,7 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 .ph.ic{display:grid;place-items:center;background:var(--soft);color:var(--link)}.ph.ic svg{width:24px;height:24px}.ph.th{aspect-ratio:auto}
 .th .pl{position:absolute;inset:0;display:grid;place-items:center;color:#fff}.th .pl .i{width:30px;height:30px;fill:currentColor;filter:drop-shadow(0 1px 6px rgba(0,0,0,.45))}
 .view video{display:block;width:100%;max-height:70vh;background:#000}
+/* 내 위치로 찾기: 위치를 켜기 전까지 3초마다 물결이 번지고 핀이 살짝 뛴다 */
+.rb.ping{color:var(--olive)}.rb.ping svg{animation:hop 3s ease-in-out infinite}.rb.ping::before,.rb.ping::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--olive);opacity:0;pointer-events:none;animation:ping 3s ease-out infinite}.rb.ping::after{animation-delay:.35s}
+@keyframes ping{0%{transform:scale(1);opacity:.65}45%,to{transform:scale(1.6);opacity:0}}@keyframes hop{0%,30%,to{transform:none}12%{transform:translateY(-3px)}22%{transform:translateY(1px)}}
+@media(prefers-reduced-motion:reduce){.rb.ping,.rb.ping *,.rb.ping::before,.rb.ping::after{animation:none}}

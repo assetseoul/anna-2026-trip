@@ -511,7 +511,7 @@ const V = {
     const c = [city, lastCity, today].find(x => cs.includes(x)) || cs[0]; lastCity = c;
     const l = POOL.filter(x => x.city === c), kinds = Object.entries(KIND).filter(([k]) => l.some(x => x.kind === k)), one = kinds.find(([k]) => k === kind), n = plan().length;
     const near = !arg && pos && L.map(p => [p, dist(pos, p)]).sort((a, b) => a[1] - b[1]).slice(0, 5).filter(x => x[1] < 30000).map(x => x[0]);
-    return top("명소", "가까이 가면 카드가 열립니다.", (watch === null || !pos ? `<button class="rb soft" data-a="locate" aria-label="내 위치로 찾기"${watch !== null ? ' aria-busy="true"' : ""}>${icon("pin")}</button>` : "") + round("cal", `내 스케줄 ${n}개`, "mine", n)) + `<div class="wrap">
+    return top("명소", "가까이 가면 카드가 열립니다.", (watch === null || !pos ? `<button class="rb soft${watch === null ? " ping" : ""}" data-a="locate" aria-label="내 위치로 찾기"${watch !== null ? ' aria-busy="true"' : ""}>${icon("pin")}</button>` : "") + round("cal", `내 스케줄 ${n}개`, "mine", n)) + `<div class="wrap">
     ${near && !near.length ? `<p class="mute" style="margin-top:14px">30km 안에는 명소가 없습니다. 이탈리아에 도착하면 가까운 순서로 보여드립니다.</p>` : ""}</div>
     ${near?.length ? `<div class="ch"><h2>내 주변</h2></div><div class="rail">${near.map(card).join("")}</div>` : ""}
     <div class="wrap"><div class="seg big">${cs.map(k => `<button data-a="go" data-to="spots/${k}" aria-pressed="${k === c}">${window.TODO.find(x => x.city === k).cityName}</button>`).join("")}</div>
