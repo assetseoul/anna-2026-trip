@@ -249,3 +249,4 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 .seg.big{gap:18px}.seg.big button{font-size:20px}.rail+.wrap .seg.big{margin-top:44px}
 
 .mate{flex:none;align-self:center;min-height:44px;padding:0 0 0 8px;font-size:15px;font-weight:600;color:var(--link);white-space:nowrap}.row.mt{padding:12px 0}
+.ph.ic{display:grid;place-items:center;background:var(--soft);color:var(--link)}.ph.ic svg{width:24px;height:24px}.ph.th{aspect-ratio:auto}

@@ -46,7 +46,7 @@ const maps = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURI
 const place = e => e.addr || e.it || "";
 
 /* ── 아이콘 ── */
-const I = {
+const I = { cafe: "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 3v3M12.500 3v3",
   home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z", cal: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", ticket: "M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10",
   album: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9v0", euro: "M18 6a7 7 0 1 0 0 12M4 10h10M4 14h9", people: "M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6", pin: "M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4", arrow: "M5 12h14M13 6l6 6-6 6", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", more: "M5 6h14M5 12h14M5 18h14",
   flight: "M21 4 3 11l6 3 3 6zM9 14l5-4", train: "M7 4h10v12H7zM7 10h10M9 13v0M15 13v0M8 20l2-4M16 20l-2-4", car: "M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2",
@@ -120,7 +120,7 @@ async function sync() {
   try {
     for (const a of album.filter(a => a.blob && !a.up)) {
       try { await api("?photo=" + a.id, a.blob); } catch (e) { if (e.status === 400) { a.up = true; continue; } throw e; }
-      a.up = true; await P.put(a); S.raw("out", { ...S.get("out", {}), ["photo/" + a.id]: [{ by: a.by, place: a.place, at: a.at }, Date.now()] });
+      a.up = true; await P.put(a); S.raw("out", { ...S.get("out", {}), ["photo/" + a.id]: [{ by: a.by, place: a.place, at: a.at, name: a.name || "" }, Date.now()] });
     }
     const out = S.get("out", {}), all = full; full = false;
     let cells; try { ({ cells } = await (await api("", JSON.stringify({ cells: all ? { ...out, ...planCells(), ...out } : out }))).json()); } catch (e) { full = full || all; throw e; }
@@ -131,7 +131,7 @@ async function sync() {
     for (const [k, [v]] of Object.entries(cells)) if (/^photo\/[a-z0-9]+$/.test(k) && !left[k]) {
       const id = k.slice(6), a = album.find(x => x.id === id);
       if (v === null) { if (a) { album = album.filter(x => x !== a); await P.del(id); changed = true; } }
-      else if (!a) { const n = { id, trip: T.id, by: String(v.by), place: v.place || null, at: +v.at || 0, up: true }; album.push(n); await P.put(n); changed = true; if (n.by !== S.get("me", "")) fresh[n.by] = (fresh[n.by] || 0) + 1; }
+      else if (!a) { const n = { id, trip: T.id, by: String(v.by), place: v.place || null, name: String(v.name || ""), at: +v.at || 0, up: true }; album.push(n); await P.put(n); changed = true; if (n.by !== S.get("me", "")) fresh[n.by] = (fresh[n.by] || 0) + 1; }
     }
     S.raw("synced", Date.now());
     if (changed) { album.sort((a, b) => b.at - a.at); if (!typing()) render(); }
@@ -211,7 +211,7 @@ async function addPhotos(files) {
   const by = S.get("me", ""), place = pending; let n = 0;
   toast("사진을 올리는 중");
   for (const f of files) try {
-    const a = { id: uid(), trip: T.id, by, place, at: f.lastModified || Date.now(), blob: await shrink(f) };
+    const a = { id: uid(), trip: T.id, by, place, name: place ? unesc(nameOf(place)) : "", at: await shotAt(f), blob: await shrink(f) };
     await P.put(a); album.push(a); n++;
   } catch { /* 아래에서 개수로 알린다 */ }
   album.sort((a, b) => b.at - a.at); render();
@@ -226,12 +226,13 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
   if (a) photoBlob(a).then(() => { e.target.src = urlOf(a); }, () => {});
 }), { rootMargin: "300px" });
 const lazy = () => document.querySelectorAll("img[data-l]:not([src])").forEach(x => seen.observe(x));
-const thumb = a => `<button class="th" data-a="photo" data-id="${esc(a.id)}"><img ${a.blob ? `src="${urlOf(a)}"` : `data-l="${esc(a.id)}"`} alt="${esc(a.by)}님이 올린 사진" loading="lazy"${a.blob ? ' class="ok"' : ""}><span>${esc(a.by)}</span></button>`;
+const imgOf = a => `<img ${a.blob ? `src="${urlOf(a)}"` : `data-l="${esc(a.id)}"`} alt="${esc(a.by)}님이 올린 사진" loading="lazy"${a.blob ? ' class="ok"' : ""}>`;
+const thumb = a => `<button class="th" data-a="photo" data-id="${esc(a.id)}">${imgOf(a)}<span>${esc(a.by)}</span></button>`;
 function photoSheet(id) {
   const a = album.find(x => x.id === id); if (!a) return;
   if (!a.blob) { toast("사진을 받는 중"); photoBlob(a).then(() => photoSheet(id), () => toast("사진을 받지 못했습니다")); return; }
-  const p = poolOf(a.place), d = new Date(a.at);
-  sheet(`<div class="view"><img src="${urlOf(a)}" alt="${esc(a.by)}님이 올린 사진"><button class="x" data-a="close" aria-label="닫기">${icon("x")}</button></div><h2 style="margin-top:20px">${esc(a.by)}님이 올린 사진</h2><p class="mute num">${p ? p.name + ", " : ""}${d.getMonth() + 1}월 ${d.getDate()}일</p><div class="acts"><a class="btn main" href="${urlOf(a)}" download="italia-${esc(a.id)}.jpg">${icon("save")}저장</a>${p ? `<button class="btn" data-a="place" data-id="${p.id}">${p.name} 카드</button>` : ""}${a.by === S.get("me", "") ? `<button class="btn" data-a="delPhoto" data-id="${esc(id)}">${icon("trash")}삭제</button>` : ""}</div>`);
+  const nm = a.place ? nameOf(a.place, a.name) : "", has = a.place && (poolOf(a.place) || ownOf(a.place) || eventOf(a.place)), d = new Date(a.at);
+  sheet(`<div class="view"><img src="${urlOf(a)}" alt="${esc(a.by)}님이 올린 사진"><button class="x" data-a="close" aria-label="닫기">${icon("x")}</button></div><h2 style="margin-top:20px">${esc(a.by)}님이 올린 사진</h2><p class="mute num">${nm ? nm + ", " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}</p><div class="acts"><a class="btn main" href="${urlOf(a)}" download="italia-${esc(a.id)}.jpg">${icon("save")}저장</a>${has ? `<button class="btn" data-a="item" data-id="${esc(a.place)}">${nm} 카드</button>` : ""}${a.by === S.get("me", "") ? `<button class="btn" data-a="delPhoto" data-id="${esc(id)}">${icon("trash")}삭제</button>` : ""}</div>`);
 }
 let afterName = null;
 function nameSheet(then) {
@@ -264,13 +265,13 @@ function locate(ask) {
 }
 const card = p => { const got = found()[p.id]; return `<button class="pc" data-a="place" data-id="${p.id}">${pic(p.id)}<span class="t"><b lang="it">${esc(p.it)}</b>${p.name}</span>${got || pos ? `<span class="f">${got ? "다녀온 곳" : distText(dist(pos, p))}</span>` : ""}</button>`; };
 function placeSheet(id, arrived) {
-  const p = poolOf(id); if (!p) return; const got = found()[id], ours = album.filter(a => a.place === id);
+  const p = poolOf(id); if (!p) { const o = ownOf(id); return o && cardOf(o) ? ownView(o) : eventOf(id) ? eventSheet(id) : undefined; } const got = found()[id];
   sheet(`<div class="full">${pic(id)}<button class="x" data-a="close" aria-label="닫기">${icon("x")}</button><div><p class="kick">${arrived ? "도착했습니다" : p.from || p.cityName}</p><h2 lang="it">${esc(p.it)}</h2><p class="pin">${icon("pin")}${p.name}</p><p class="line">${p.line}</p></div></div>
   <div class="qa"><button data-a="listen" data-id="${id}">${icon("sound")}<span>설명 듣기</span></button><button data-a="upload" data-id="${id}">${icon("album")}<span>사진 올리기</span></button><button data-a="stamp" data-id="${id}" aria-pressed="${!!got}">${icon("check")}<span>${got ? "다녀온 곳" : "다녀왔어요"}</span></button></div>
   ${id === "francescana" && !T.demo ? `<div class="acts"><span class="tag">5월 6일 12:30 예약 확정</span></div>` : daysFor(p).length ? `<div class="acts">${addBtn(p)}</div>` : ""}${(l => l.length ? `<h2>담은 가족</h2><ul>${l.map(g => `<li class="row mt"><span class="grow"><h3>${esc(whoText(g.all))}</h3><p class="small mute">${C.fmt(g.date)}${g.all.every(m => when(m) === when(g)) ? ` ${when(g)}` : ""}</p></span>${mateBtn(g)}</li>`).join("")}</ul>` : "")(group(famPlan().filter(m => m.item === id)))}<p class="story">${p.story}</p>
   ${(p.more || []).map(([h, t, ph]) => `<h2>${h}</h2>${ph ? `<div class="inpic">${pic(ph)}</div>` : ""}<p class="story" style="margin-top:0">${t}</p>${ph ? credit(ph) : ""}`).join("")}
   ${p.look ? `<h2>놓치지 말 것</h2><ul class="look">${p.look.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}<h2>알아둘 점</h2>${p.know ? `<ul class="look">${p.know.map(k => `<li>${k}</li>`).join("")}</ul>` : `<p>${p.tip}</p>${p.dur ? `<p class="mute" style="margin-top:8px">걸리는 시간 ${p.dur}</p>` : ""}`}
-  ${ours.length ? `<h2>우리 가족 사진</h2><div class="grid">${ours.map(thumb).join("")}</div>` : ""}
+  ${shots(id)}
   ${p.addr ? acts({ addr: (p.kind === "trip" || p.addr.includes(p.cityIt) ? p.addr : `${p.addr}, ${p.cityIt}`) }) : ""}${credit(id)}`);
 }
 
@@ -281,7 +282,13 @@ const mix = l => { const n = {}; return l.map(x => [n[x.kind] = (n[x.kind] || 0)
 let lastCity = "";
 const poolOf = id => POOL.find(x => x.id === id);
 const PARTS = [["오전", "09:00"], ["점심", "12:00"], ["오후", "14:00"], ["저녁", "18:30"]];
-const planOf = who => Object.entries(S.get("plans", {})[who] || {}).map(([item, v]) => ({ ...v, item })).filter(x => poolOf(x.item) && T.days.some(d => d.date === x.date) && /^\d\d:\d\d$/.test(x.time) && (!x.about || PARTS.some(p => p[0] === x.about))).sort((a, b) => a.date + a.time < b.date + b.time ? -1 : 1);
+/* 직접 넣는 카드(식사, 휴식 등). 스케줄 칸 안에 이름과 메모까지 함께 둔다. id는 x-로 시작한다 */
+const OWN = { meal: ["food", "식사", "예: 점심, 트라토리아"], cafe: ["cafe", "카페", "예: 젤라토 한 컵"], rest: ["rest", "휴식", "예: 숙소에서 낮잠"], shop: ["shop", "쇼핑", "예: 선물 사기"], move: ["car", "이동", "예: 숙소로 돌아가기"], etc: ["star", "그 밖에", "예: 가족사진 찍기"] };
+const cardOf = m => poolOf(m.item) || (/^x-[a-z0-9]+$/.test(m.item) && OWN[m.kind] ? { id: m.item, own: true, kind: m.kind, name: esc(m.title || OWN[m.kind][1]), it: "", addr: m.addr || "", cityIt: cityOf(T.days.find(d => d.date === m.date)?.city)?.it || "", off: [] } : null);
+const ownOf = id => { const p = S.get("plans", {}), l = [mineOf(), ...Object.keys(p)].map(w => p[w]?.[id]).filter(Boolean); return l[0] ? { ...l[0], item: id } : null; };
+const eventOf = id => allEvents().find(e => e.id === id);
+const nameOf = (id, d) => { const o = ownOf(id), e = !poolOf(id) && !o && eventOf(id); return poolOf(id)?.name || (o && cardOf(o)?.name) || (e ? esc(e.title) : esc(d || "")); };
+const planOf = who => Object.entries(S.get("plans", {})[who] || {}).map(([item, v]) => ({ ...v, item })).filter(x => cardOf(x) && T.days.some(d => d.date === x.date) && /^\d\d:\d\d$/.test(x.time) && (!x.about || PARTS.some(p => p[0] === x.about))).sort((a, b) => a.date + a.time < b.date + b.time ? -1 : 1);
 const daysFor = x => T.days.filter((d, i) => { const c = cityOf(d.city)?.it, prev = cityOf(T.days[i - 1]?.city)?.it; return c === x.cityIt || d.also?.includes(x.cityIt) || (c && prev === x.cityIt && c !== x.cityIt); }).filter(d => !(T.id === "italy-2027" && d.date === "2027-05-07" && x.city === "modena"));
 const closed = (x, date) => x.off.includes(new Date(date + "T12:00Z").getUTCDay());
 const plan = () => planOf(mineOf());
@@ -292,7 +299,7 @@ const group = l => Object.values(l.reduce((o, m) => { (o[m.date + m.item] ||= { 
 const when = m => m.about || m.time;
 const whoText = l => l.every(m => when(m) === when(l[0])) ? l.map(m => m.who).sort(ganada).join(", ") : l.slice().sort((a, b) => ganada(a.who, b.who)).map(m => `${m.who}\u00a0${when(m)}`).join(", ");
 const dayPlan = d => T.demo || !members().length ? plan().filter(m => m.date === d) : group([...famPlan(), ...(members().includes(mineOf()) ? [] : plan())].filter(m => m.date === d));
-const mateBtn = m => { const x = inPlan(m.item); return x?.date === m.date ? "" : `<button class="mate" data-a="mate" data-id="${m.item}" data-c="${m.date}|${m.time}|${m.about || ""}" aria-label="${poolOf(m.item).name} 같이 가기">같이 가기</button>`; };
+const mateBtn = m => { const x = inPlan(m.item); return x?.date === m.date ? "" : `<button class="mate" data-a="mate" data-id="${m.item}" data-c="${m.date}|${m.time}|${m.about || ""}" aria-label="${cardOf(m).name} 같이 가기">같이 가기</button>`; };
 const dcard = x => { const m = inPlan(x.id), fam = m ? [] : members().filter(w => planOf(w).some(k => k.item === x.id)); return `<div class="dc${m ? " has" : ""}"><button class="pc" data-a="item" data-id="${x.id}">${pic(x.id)}<span class="t"><i class="k" title="${KIND[x.kind][1]}">${icon(KIND[x.kind][0])}</i>${x.name}<small lang="it">${esc(x.it)}</small>${m ? `<small class="in">${icon("check")}${C.fmt(m.date)} ${m.about || m.time}</small>` : fam.length ? `<small class="in">${esc(fam.length > 2 ? `가족 ${fam.length}명` : fam.join(", "))} 담음</small>` : found()[x.id] ? `<small class="in">다녀온 곳</small>` : x.id === "francescana" && !T.demo ? `<small class="in">5월 6일 12:30 예약</small>` : ""}</span></button>${x.id === "francescana" && !T.demo ? "" : `<button class="add${m ? " on" : ""}" data-a="add" data-id="${x.id}" aria-label="${x.name} ${m ? "담은 일정 바꾸기" : "내 스케줄에 넣기"}">${icon(m ? "check" : "plus")}</button>`}</div>`; };
 const addBtn = x => { const m = inPlan(x.id); return daysFor(x).length ? `<button class="btn main" data-a="add" data-id="${x.id}">${icon(m ? "check" : "plus")}${m ? `${C.fmt(m.date)} ${m.about || m.time}에 담음` : "내 스케줄에 넣기"}</button>` : ""; };
 function addSheet(id, date, about) {
@@ -303,7 +310,33 @@ function addSheet(id, date, about) {
   ${d === T.days[0] && !T.demo ? `<p class="mute" style="margin-top:14px">이날은 저녁 7시가 넘어 로마 공항에 도착합니다.</p>` : ""}${closed(x, d.date) ? `<p class="red" style="margin-top:14px">${C.dow(d.date)}요일에는 보통 쉽니다. 다른 날을 고르거나 문을 여는지 먼저 확인하세요.</p>` : ""}${d.date === "2027-05-02" && ["colosseo", "foro"].includes(id) ? `<p class="mute" style="margin-top:14px">무료입장일이라 예약을 받지 않고 줄이 깁니다.</p>` : ""}
   <form data-f="plan" data-id="${id}" data-date="${d.date}" data-about="${esc(a)}"><label for="pt">정확한 시간 (선택)</label><input id="pt" type="time" value="${m && !m.about && about == null ? m.time : ""}"><div class="acts"><button class="btn main wide">${m ? "바꾸기" : "넣기"}</button>${m ? `<button type="button" class="btn" data-a="unplan" data-id="${id}">빼기</button>` : ""}</div></form>`);
 }
-const planRow = m => { const x = poolOf(m.item), b = m.all && mateBtn(m); return `<li class="row plan"><button class="grow" style="display:flex;gap:18px" data-a="item" data-id="${x.id}"><span class="time">${m.about || m.time}</span><span class="ph">${pic(x.id)}</span><span class="grow"><h3>${x.name}</h3>${m.all ? `<p class="small mute">${esc(whoText(m.all))}</p>` : `<p class="small mute" lang="it">${esc(x.it)}</p>`}${closed(x, m.date) ? `<p class="small red">쉬는 날일 수 있습니다</p>` : ""}</span></button>${b || `<button class="edit" data-a="add" data-id="${x.id}" aria-label="${x.name} 시간 바꾸기">${icon("cal")}</button>`}</li>`; };
+const planRow = m => { const x = cardOf(m), shot = x.own && album.find(a => a.place === x.id), b = m.all && mateBtn(m); return `<li class="row plan"><button class="grow" style="display:flex;gap:18px" data-a="item" data-id="${x.id}"><span class="time">${m.about || m.time}</span>${x.own ? `<span class="ph${shot ? " th" : " ic"}">${shot ? imgOf(shot) : icon(OWN[x.kind][0])}</span>` : `<span class="ph">${pic(x.id)}</span>`}<span class="grow"><h3>${x.name}</h3>${m.all ? `<p class="small mute">${esc(whoText(m.all))}</p>` : x.own ? (x.addr ? `<p class="small mute">${esc(x.addr)}</p>` : "") : `<p class="small mute" lang="it">${esc(x.it)}</p>`}${closed(x, m.date) ? `<p class="small red">쉬는 날일 수 있습니다</p>` : ""}</span></button>${b || `<button class="edit" data-a="${x.own ? "ownEdit" : "add"}" data-id="${x.id}" aria-label="${x.name} 시간 바꾸기">${icon("cal")}</button>`}</li>`; };
+
+/* 직접 넣는 카드: 종류 고르기, 적기, 보기 */
+function dayAdd(date) {
+  const d = T.days.find(x => x.date === date), c = POOL.find(x => x.cityIt === cityOf(d.city)?.it)?.city;
+  sheet(shead(`${C.fmt(date)} ${C.dow(date)}요일`, "무엇을 넣을까요?") + `<ul class="tiles" style="margin-top:20px">${c ? link("sight", "명소", "spots/" + c) : ""}${Object.entries(OWN).map(([k, v]) => `<li><button class="tile" data-a="own" data-id="${k}" data-c="${date}">${icon(v[0])}<span>${v[1]}</span></button></li>`).join("")}</ul>`);
+}
+let draft = null;
+function ownForm(o) {
+  draft = o; const k = OWN[o.kind], old = o.item && inPlan(o.item);
+  sheet(shead(k[1], old ? "바꾸기" : "내 스케줄에 넣기") + `<form data-f="own"><label for="ot">이름</label><input id="ot" maxlength="40" autocomplete="off" placeholder="${k[2]}" value="${esc(o.title || "")}">
+  <h3 style="margin-top:26px">언제인가요?</h3><div class="seg">${T.days.map(d => `<button type="button" data-a="ownSet" data-id="date" data-c="${d.date}" aria-pressed="${d.date === o.date}">${C.fmt(d.date)} ${C.dow(d.date)}</button>`).join("")}</div>
+  <div class="seg">${PARTS.map(([n]) => `<button type="button" data-a="ownSet" data-id="about" data-c="${n}" aria-pressed="${n === o.about}">${n}</button>`).join("")}</div>
+  <label for="oh">정확한 시간 (선택)</label><input id="oh" type="time" value="${o.about ? "" : o.time || ""}">
+  <label for="oa">장소나 주소 (선택)</label><input id="oa" maxlength="120" autocomplete="off" value="${esc(o.addr || "")}">
+  <label for="on">기록 (선택)</label><textarea id="on" maxlength="500" placeholder="무엇을 먹었는지, 어땠는지 남겨 두세요">${esc(o.note || "")}</textarea>
+  <div class="acts"><button class="btn main wide">${old ? "저장" : "넣기"}</button>${old ? `<button type="button" class="btn" data-a="unplan" data-id="${o.item}">빼기</button>` : ""}</div></form>`);
+}
+const ownRead = () => ({ ...draft, title: $("ot").value.trim(), addr: $("oa").value.trim(), note: $("on").value.trim(), time: $("oh").value });
+const shots = id => { const l = album.filter(a => a.place === id); return l.length ? `<h2>우리 가족 사진</h2><div class="grid">${l.map(thumb).join("")}</div>` : ""; };
+function ownView(o) {
+  const x = cardOf(o), mine = inPlan(o.item), gs = group(famPlan().filter(m => m.item === o.item)), notes = famPlan().filter(m => m.item === o.item && m.note).concat(mine && !members().includes(mineOf()) && mine.note ? [{ ...mine, who: "" }] : []);
+  sheet(shead(x.name, `${OWN[o.kind][1]}, ${C.fmt(o.date)} ${when(o)}`) + `${gs.length ? `<ul style="margin-top:12px">${gs.map(g => `<li class="row mt"><span class="grow"><h3>${esc(whoText(g.all))}</h3><p class="small mute">${C.fmt(g.date)}</p></span>${mateBtn(g)}</li>`).join("")}</ul>` : ""}
+  ${[...new Map(notes.map(n => [n.note, n])).values()].map(n => `<p class="story" style="white-space:pre-line">${esc(n.note)}</p>${n.who ? `<p class="small mute">${esc(n.who)}</p>` : ""}`).join("")}
+  <div class="acts"><button class="btn main" data-a="upload" data-id="${o.item}">${icon("album")}사진 올리기</button>${mine ? `<button class="btn" data-a="ownEdit" data-id="${o.item}">${icon("cal")}${mine.note ? "바꾸기" : "시간과 기록"}</button>` : ""}</div>
+  ${shots(o.item)}${x.addr ? `<p style="margin-top:20px">${esc(x.addr)}</p>${acts({ addr: x.addr.includes(x.cityIt) ? x.addr : `${x.addr}, ${x.cityIt}` })}` : ""}`);
+}
 
 /* ── 환율과 날씨: 받아 온 값을 저장해 두고 연결이 없으면 마지막 값을 쓴다 ── */
 const fx = () => S.get("fx", null);
@@ -397,7 +430,7 @@ const V = {
     ${tipRail((T.tips || []).filter(x => x.date === d.date))}
     ${d.note ? `<p class="lead">${esc(d.note)}</p>` : ""}
     <div class="wrap"><ul>${allEvents().filter(e => e.date === d.date).map(e => evRow(e)).join("")}</ul>${d.events.length || dayPlan(d.date).length ? "" : `<p class="lead mute" style="padding:0">함께 정한 일정은 아직 없습니다.</p>`}
-    ${(l => l.length ? `<h2>${members().includes(mineOf()) ? "가족이 담은 곳" : "담은 곳"}</h2><ul>${l.map(planRow).join("")}</ul>` : "")(dayPlan(d.date))}
+    <div class="ch" style="padding:0"><h2>${members().length ? "가족이 담은 곳" : "담은 곳"}</h2><button class="more" data-a="dayAdd" data-c="${d.date}">직접 넣기</button></div>${(l => l.length ? `<ul>${l.map(planRow).join("")}</ul>` : `<p class="mute">식사나 휴식도 넣고 사진을 남길 수 있습니다.</p>`)(dayPlan(d.date))}
     ${(p => p.length ? `<div class="ch" style="padding:0"><h2>${esc(c.name)}에서 갈 곳</h2><button class="more" data-a="go" data-to="spots/${p[0].city}">모두 보기</button></div></div><div class="rail small3">${p.slice(0, 8).map(dcard).join("")}</div><div>` : "")(c ? mix(POOL.filter(x => x.cityIt === c.it && x.kind !== "trip" && x.id !== "francescana")) : [])}</div>`;
   },
   spots(arg) {
@@ -422,9 +455,9 @@ const V = {
     return top(all ? "가족 스케줄" : members().includes(me) ? `${esc(me)}님의 스케줄` : "내 스케줄", p.length ? `${p.length}곳을 담았습니다.` : "아직 담은 곳이 없습니다.", round("plus", "명소에서 고르기", "spots")) + (code() || famPlan().some(m => m.who !== own) ? `<div class="wrap"><div class="seg">${tab1("", "나", !all && !other)}${tab1("/all", "모두", all)}${members().filter(m => m !== own).map(m => tab1("/" + encodeURIComponent(m), m, m === pick)).join("")}</div></div>` : "") + `<nav class="days" aria-label="날짜로 바로 가기">${T.days.map((x, i) => `<button data-a="jump" data-to="${x.date}">${C.dow(x.date)}<b>${+x.date.slice(8)}</b>${x.city !== T.days[i - 1]?.city ? esc(cityOf(x.city)?.name || "") : ""}</button>`).join("")}</nav><div class="wrap">
     ${all || members().includes(me) ? "" : `<h3 style="margin-top:22px">누구의 스케줄인가요?</h3><p class="small mute">이름을 고르면 내 항공편만 보이고, 담은 곳이 내 이름으로 저장됩니다.</p><div class="seg">${members().map(m => `<button data-a="me" data-id="${esc(m)}">${esc(m)}</button>`).join("")}</div>`}
     ${T.days.map(d => { const c = cityOf(d.city), a = [...allEvents().filter(e => e.date === d.date && mineEv(e)).map(e => [e.time || "", evRow(e)]), ...p.filter(m => m.date === d.date).map(m => [m.time, planRow(m)])].sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0);
-      const stops = p.filter(m => m.date === d.date).map(m => poolOf(m.item)).filter(x => x.addr).map(x => x.addr.includes(x.cityIt) ? x.addr : `${x.addr}, ${x.cityIt}`);
+      const stops = p.filter(m => m.date === d.date).map(cardOf).filter(x => x.addr).map(x => x.addr.includes(x.cityIt) ? x.addr : `${x.addr}, ${x.cityIt}`);
       const map = stops.length > 1 ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(stops[0])}&destination=${encodeURIComponent(stops.at(-1))}${stops.length > 2 ? "&waypoints=" + encodeURIComponent(stops.slice(1, -1).slice(0, 9).join("|")) : ""}` : "";
-      return `<div class="ch dh" id="d-${d.date}" style="padding:0"><h2><b class="num">${+d.date.slice(8)}</b><span>${C.dow(d.date)}요일<br><span class="mute">${c ? esc(c.name) : ""}</span></span></h2><div class="cr">${map ? `<a class="rb soft" href="${esc(map)}" target="_blank" rel="noopener" aria-label="${C.fmt(d.date)} 동선 지도">${icon("route")}</a>` : ""}${c && POOL.some(x => x.cityIt === c.it) ? `<button class="rb soft" data-a="go" data-to="spots/${POOL.find(x => x.cityIt === c.it).city}" aria-label="${esc(c.name)}에서 고르기">${icon("plus")}</button>` : ""}</div></div><ul>${a.map(x => x[1]).join("")}</ul>`; }).join("")}
+      return `<div class="ch dh" id="d-${d.date}" style="padding:0"><h2><b class="num">${+d.date.slice(8)}</b><span>${C.dow(d.date)}요일<br><span class="mute">${c ? esc(c.name) : ""}</span></span></h2><div class="cr">${map ? `<a class="rb soft" href="${esc(map)}" target="_blank" rel="noopener" aria-label="${C.fmt(d.date)} 동선 지도">${icon("route")}</a>` : ""}<button class="rb soft" data-a="dayAdd" data-c="${d.date}" aria-label="${C.fmt(d.date)}에 넣기">${icon("plus")}</button></div></div><ul>${a.map(x => x[1]).join("")}</ul>`; }).join("")}
     ${code() ? `<p class="small mute" style="margin-top:18px">담은 곳은 이름별로 저장되고 가족 모두에게 보입니다. 다른 휴대폰에서도 같은 이름을 고르면 그대로 나옵니다.</p>` : T.demo ? "" : `<p class="small mute" style="margin-top:18px">지금은 이 휴대폰에만 저장됩니다. 가족 코드를 입력하면 다른 휴대폰에서도 보입니다.</p><div class="acts"><button class="btn" data-a="join">가족 코드 입력</button></div>`}</div>`;
   },
   album(arg) {
@@ -521,7 +554,7 @@ function eventSheet(id) {
   const e = allEvents().find(x => x.id === id); if (!e) return;
   const bk = T.bookings.find(b => b.id === e.book), no = bk?.flight && e.it.split(",")[0];
   sheet(shead(esc(e.title), `${C.fmt(e.date)} ${esc(e.about || e.time || "")}${TZ[e.tz] ? ` (${TZ[e.tz]} 시각)` : ""}`) + `${no ? flightHtml(bk.flight, no, e.who) : `${e.it ? `<p lang="it">${esc(e.it)}</p>` : ""}${e.addr ? `<p class="mute" lang="it">${esc(e.addr)}</p>` : ""}${e.who ? `<p style="margin-top:12px">${esc(e.who.join(", "))}</p>` : ""}${e.note ? `<p style="margin-top:12px">${esc(e.note)}</p>` : ""}`}${e.todo ? `<div class="acts"><button class="btn main" data-a="item" data-id="${esc(e.todo)}">${icon("food")}식당 이야기 보기</button></div>` : ""}${L.some(p => p.id === e.place) ? `<div class="acts"><button class="btn main" data-a="place" data-id="${esc(e.place)}">${icon("sight")}명소 카드 보기</button></div>` : ""}${ticketBtns(T.bookings.find(b => b.id === e.book), e.who)}${acts(e)}
-  <label for="note">메모</label><textarea id="note" data-k="notes" data-id="${esc(e.id)}" placeholder="${code() ? "가족 모두에게 보입니다" : "이 기기에만 저장됩니다"}">${esc(S.get("notes", {})[e.id])}</textarea>`);
+  <label for="note">메모</label><textarea id="note" data-k="notes" data-id="${esc(e.id)}" placeholder="${code() ? "가족 모두에게 보입니다" : "이 기기에만 저장됩니다"}">${esc(S.get("notes", {})[e.id])}</textarea><div class="acts"><button class="btn" data-a="upload" data-id="${esc(e.id)}">${icon("album")}사진 올리기</button></div>${shots(e.id)}`);
 }
 function bookSheet(id) {
   const b = T.bookings.find(x => x.id === id); if (!b) return;
@@ -536,6 +569,23 @@ function speak(t, lang = "it-IT", end) {
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 const localDay = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
+const unesc = h => { const t = document.createElement("textarea"); t.innerHTML = h; return t.value; };
+/* 사진을 찍은 시각: 파일 날짜는 고르는 순간으로 바뀔 수 있어서 사진 속 촬영 정보를 먼저 읽는다 */
+async function shotAt(file) {
+  const other = file.lastModified || Date.now();
+  try {
+    const v = new DataView(await file.slice(0, 262144).arrayBuffer()); if (v.getUint16(0) !== 0xffd8) return other;
+    for (let p = 2; p < v.byteLength - 12; p += 2 + v.getUint16(p + 2)) {
+      if (v.getUint8(p) !== 0xff) return other; if (v.getUint16(p) !== 0xffe1 || v.getUint32(p + 4) !== 0x45786966) continue;
+      const b = p + 10, le = v.getUint16(b) === 0x4949, u2 = o => v.getUint16(b + o, le), u4 = o => v.getUint32(b + o, le);
+      const tags = o => Object.fromEntries(Array.from({ length: u2(o) }, (_, i) => o + 2 + i * 12).map(e => [u2(e), e])), text = (e, n) => String.fromCharCode(...Array.from({ length: n }, (_, i) => v.getUint8(b + u4(e + 8) + i)));
+      const ex = tags(u4(4))[0x8769], t = ex && tags(u4(ex + 8)); if (!t?.[0x9003]) return other;
+      const m = text(t[0x9003], 19).match(/^(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)$/), z = t[0x9011] ? text(t[0x9011], 6) : "", at = m ? Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}${/^[+-]\d\d:\d\d$/.test(z) ? z : ""}`) : NaN;
+      return at > 0 ? at : other;
+    }
+  } catch { /* 촬영 정보가 없으면 파일 날짜를 쓴다 */ }
+  return other;
+}
 async function shrink(file) {
   const b = await createImageBitmap(file), k = Math.min(1, 1800 / Math.max(b.width, b.height)), c = document.createElement("canvas");
   c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
@@ -614,8 +664,9 @@ const A = {
   driver: d => sheet(shead("기사님께 보여주기") + `<div class="show" lang="it">${esc(d.n && d.n !== d.q ? d.n + ", " : "")}${esc(d.q)}<small>Mi porti a questo indirizzo, per favore.</small></div>`),
   say: d => { const [i, j] = d.id.split("."), p = G.phrases[i][1][j]; sheet(shead("보여주기") + `<div class="show" lang="it">${p[0]}<small lang="ko">${p[2]}<br>${p[1]}</small></div><div class="acts"><button class="btn main" data-a="speak" data-q="${esc(p[0])}">${icon("sound")}소리로 듣기</button></div>`); },
   item: d => placeSheet(d.id), add: d => addSheet(d.id), pickDay: d => { const t = $("pt").value; addSheet(d.id, d.c, $("sheet").querySelector("form").dataset.about); $("pt").value = t; }, pickPart: d => addSheet(d.id, $("sheet").querySelector("form").dataset.date, d.c),
-  unplan: d => unplan(d.id),
-  mate: d => { const go = () => { const [date, time, about] = d.c.split("|"), was = inPlan(d.id); putPlan(d.id, { date, time, about }); $("sheet").close(); render(); landed(d.id, !was); toast(was ? `${C.fmt(date)}로 옮겨 같이 갑니다` : `${C.fmt(date)} 내 스케줄에 넣었습니다`); }; members().includes(mineOf()) ? go() : nameSheet(go); },
+  unplan: d => unplan(d.id), dayAdd: d => dayAdd(d.c), own: d => ownForm({ kind: d.id, date: d.c, about: d.id === "meal" ? "점심" : "오후" }), ownEdit: d => { const m = inPlan(d.id); if (m) ownForm({ ...m }); },
+  ownSet: d => { const o = { ...ownRead(), [d.id]: d.c }, y = $("sheet").scrollTop; if (d.id === "about") o.time = ""; else if (o.time) o.about = ""; ownForm(o); $("sheet").scrollTop = y; },
+  mate: d => { const go = () => { const [date, time, about] = d.c.split("|"), was = inPlan(d.id), { kind, title, addr } = ownOf(d.id) || {}; putPlan(d.id, { date, time, about, ...(poolOf(d.id) ? {} : { kind, title, addr, note: was?.note || "" }) }); $("sheet").close(); render(); landed(d.id, !was); toast(was ? `${C.fmt(date)}로 옮겨 같이 갑니다` : `${C.fmt(date)} 내 스케줄에 넣었습니다`); }; members().includes(mineOf()) ? go() : nameSheet(go); },
   place: d => placeSheet(d.id), locate: () => { toast("위치를 찾고 있어요"); locate(true); if (tab() === "spots") render(); },
   listen: (d, el) => {
     const p = poolOf(d.id), set = on => { el.setAttribute("aria-pressed", on); el.classList.toggle("live", on); el.querySelector("span").textContent = on ? "그만 듣기" : "설명 듣기"; };
@@ -637,6 +688,8 @@ const A = {
   backup, restore: () => $("file").click()
 };
 const F = {
+  own: () => { const { item, kind, title, date, addr, note, time, about } = ownRead(), id = item || "x-" + uid(); if (!time && !about) draft.about = "오후"; const ab = time ? "" : about || "오후";
+    putPlan(id, { kind, title, addr, note, date, time: time || PARTS.find(p => p[0] === ab)[1], about: ab }); $("sheet").close(); render(); landed(id, !item); toast(item ? "저장했습니다" : `${C.fmt(date)} 내 스케줄에 넣었습니다`); },
   plan: f => { const { id, date, about } = f.dataset, t = $("pt").value, isNew = !inPlan(id); putPlan(id, { date, time: t || PARTS.find(p => p[0] === about)?.[1] || "09:00", about: t ? "" : about || "오전" }); $("sheet").close(); render(); landed(id, isNew); toast(isNew ? `${C.fmt(date)} 내 스케줄에 넣었습니다` : `${C.fmt(date)} ${t || about || "오전"}으로 바꿨습니다`.replace("후으로", "후로")); },
   join: async () => { const then = afterJoin; if (await join($("jc").value.trim())) S.get("me", "") ? then?.() : nameSheet(then); },
   iam: () => { const n = $("iName").value.trim(); if (n) setMe(n); },
