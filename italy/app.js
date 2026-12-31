@@ -15,8 +15,8 @@ const S = {
   set(k, v) { if (SYNC.includes(k) && S.get("code", "")) queue(k, v); return S.raw(k, v); },
   raw(k, v) { try { localStorage.setItem(S.key(k), JSON.stringify(v)); return true; } catch { toast("저장 공간이 부족해 저장하지 못했어요"); return false; } }
 };
-const SYNC = ["done", "notes", "votes"]; // done은 예전 완료 표시. 화면에서는 쓰지 않는다
-const KEYS = ["done", "notes", "refs", "checks", "votes", "members", "me", "found"];
+const SYNC = ["done", "notes", "votes", "polls"]; // done은 예전 완료 표시. 화면에서는 쓰지 않는다
+const KEYS = ["done", "notes", "refs", "checks", "votes", "polls", "members", "me", "found"];
 /* 앨범 사진은 용량이 커서 IndexedDB에 둔다. O에는 아직 올리지 못한 원본만 잠깐 둔다 */
 const DB = (name, st) => {
   const open = () => new Promise((ok, no) => {
@@ -128,7 +128,7 @@ async function sync() {
     const left = S.get("out", {});
     for (const k in out) if (left[k]?.[1] === out[k][1]) delete left[k];
     S.raw("out", left);
-    let changed = apply(cells); const fresh = {};
+    const had = S.get("polls", {}); let changed = apply(cells); const fresh = {}, asked = Object.entries(S.get("polls", {})).find(([k, v]) => v.q && !had[k] && v.by !== S.get("me", ""));
     for (const [k, [v]] of Object.entries(cells)) if (/^photo\/[a-z0-9]+$/.test(k) && !left[k]) {
       const id = k.slice(6), a = album.find(x => x.id === id);
       if (v === null) { if (a) { album = album.filter(x => x !== a); await P.del(id); changed = true; } }
@@ -138,6 +138,7 @@ async function sync() {
     S.raw("synced", Date.now());
     if (changed) { album.sort((a, b) => b.at - a.at); if (!typing()) render(); }
     const who = Object.keys(fresh); if (known && who.length) toast(who.length === 1 ? `${who[0]}님이 사진 ${fresh[who[0]]}장을 올렸습니다` : `새 가족 사진 ${who.reduce((n, w) => n + fresh[w], 0)}장이 올라왔습니다`);
+    else if (known && asked) toast(`${asked[1].by}님이 투표를 올렸습니다`);
     known = true; keepTickets(); send();
   } catch (e) {
     if (e.status === 401) { S.raw("code", ""); toast("가족 코드가 바뀌었습니다. 다시 입력해 주세요"); }
@@ -147,7 +148,7 @@ async function join(c, quiet) {
   try { await (await api("", "{}", c)).json(); }
   catch (e) { toast(e.status === 401 ? "가족 코드가 맞지 않습니다" : "연결하지 못했습니다. 인터넷을 확인해 주세요"); return false; }
   S.raw("code", c); full = true;
-  const mine = { ...flat("done", S.get("done", {})), ...flat("votes", S.get("votes", {})) }; // 메모는 이 기기에만 둔다고 안내했던 것이라 보내지 않는다
+  const mine = { ...flat("done", S.get("done", {})), ...flat("votes", S.get("votes", {})), ...flat("polls", S.get("polls", {})) }; // 메모는 이 기기에만 둔다고 안내했던 것이라 보내지 않는다
   if (Object.keys(mine).length) S.raw("out", { ...Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, [v, 1]])), ...S.get("out", {}) });
   if ($("sheet").open) $("sheet").close();
   render(); sync(); if (!quiet) toast("가족 공유에 연결했습니다"); return true;
@@ -305,6 +306,22 @@ function photoSheet(id) {
   const nm = a.place ? nameOf(a.place, a.name) : "", has = a.place && (poolOf(a.place) || ownOf(a.place) || eventOf(a.place)), d = new Date(a.at);
   sheet(`<div class="view">${a.v ? `<video id="vid" poster="${urlOf(a)}" controls playsinline preload="metadata"></video>` : `<img src="${urlOf(a)}" alt="${esc(a.by)}님이 올린 사진">`}<button class="x" data-a="close" aria-label="닫기">${icon("x")}</button></div><h2 style="margin-top:20px">${esc(a.by)}님이 올린 ${a.v ? "영상" : "사진"}</h2><p class="mute num">${nm ? nm + ", " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}</p>${a.v && !a.o ? `<p class="small mute">영상은 올리는 중입니다. 다 올라가면 볼 수 있습니다.</p>` : ""}<div class="acts">${a.o ? `<button class="btn main" data-a="orig" data-id="${esc(a.id)}">${icon("save")}원본 저장</button>` : a.v ? "" : `<a class="btn main" href="${urlOf(a)}" download="italia-${esc(a.id)}.jpg">${icon("save")}저장</a>`}${has ? `<button class="btn" data-a="item" data-id="${esc(a.place)}">${nm} 카드</button>` : ""}${a.by === S.get("me", "") ? `<button class="btn" data-a="delPhoto" data-id="${esc(id)}">${icon("trash")}삭제</button>` : ""}</div>`);
   const mine = todo.find(o => o.id === a.id)?.file; if (a.v) mine ? $("vid").src = URL.createObjectURL(mine) : a.o && origUrl(a).then(u => { if ($("vid")) $("vid").src = u; }, () => toast("영상을 불러오지 못했습니다"));
+}
+/* ── 투표: 질문은 polls/<id>, 후보는 polls/<id>/<후보>에 따로 둔다. 여럿이 동시에 후보를 올려도 서로 지우지 않는다 ── */
+function polls() {
+  const o = S.get("polls", {}), old = (a, b) => a.at - b.at, all = Object.entries(o);
+  return [...T.votes, ...all.filter(([, v]) => v.q).map(([id, v]) => ({ ...v, id, choices: all.filter(([k]) => k.startsWith(id + "/")).map(([k, c]) => ({ id: k.slice(id.length + 1), title: c.t, at: c.at })).sort(old) })).sort((a, b) => !!a.end - !!b.end || b.at - a.at)];
+}
+function putPolls(cells) { // 바뀐 칸만 저장하고 보낸다
+  const o = S.get("polls", {}), now = Date.now(), out = {};
+  for (const [k, v] of Object.entries(cells)) { v ? o[k] = v : delete o[k]; out["polls/" + k] = [v, now]; }
+  S.raw("polls", o); if (code()) push(out);
+}
+const pick1 = (id, t, n) => `<input class="pc1" data-c="${id}" maxlength="60" autocomplete="off" aria-label="후보 ${n}" placeholder="후보 ${n}" value="${esc(t)}">`;
+function pollForm(id) {
+  if (!members().includes(S.get("me", ""))) return nameSheet(() => pollForm(id));
+  const q = polls().find(x => x.id === id), l = q ? q.choices : [];
+  sheet(shead(q ? "투표 바꾸기" : "투표 만들기") + `<form data-f="poll" data-id="${q ? esc(id) : ""}"><label for="pq">무엇을 고를까요?</label><input id="pq" required maxlength="60" autocomplete="off" placeholder="예: 셋째 날 저녁" value="${esc(q?.q || "")}"><label>후보</label><div id="pcs">${[...l.map(c => [c.id, c.title]), ...Array(Math.max(q ? 0 : 1, 3 - l.length)).fill(["", ""])].map((c, i) => pick1(esc(c[0]), c[1], i + 1)).join("")}</div>${q ? `<p class="small mute">후보를 비우면 지워집니다.</p>` : ""}<div class="acts"><button type="button" class="btn" data-a="pollRow">${icon("plus")}후보 칸 추가</button></div><div class="acts"><button class="btn main wide">${q ? "저장" : "투표 올리기"}</button></div>${q ? `<div class="acts"><button type="button" class="btn" data-a="pollDel" data-id="${esc(id)}">${icon("trash")}투표 삭제</button></div>` : ""}</form>`);
 }
 let afterName = null;
 function nameSheet(then) {
@@ -577,9 +594,12 @@ const V = {
     return top("체크리스트", `${all.length}개 중 ${n}개 완료`) + `<div class="wrap"><div class="bar" style="margin-top:20px"><i style="width:${n / all.length * 100}%"></i></div>${G.checklist.map(([g, l]) => `<h2>${g}</h2><ul>${l.map(x => `<li><button class="row" role="checkbox" aria-checked="${!!c[x[0]]}" data-a="chk" data-id="${x[0]}"><span class="box">${icon("check")}</span><span class="grow"><h3>${x[1]}</h3>${x[2] ? `<p class="small mute">${x[2]}</p>` : ""}</span></button></li>`).join("")}</ul>`).join("")}${onlyHere}</div>`;
   },
   vote() {
-    const ms = members(), me = S.get("me", ""), v = S.get("votes", {});
-    return top("가족 투표") + `<div class="wrap">${!T.votes.length ? `<div class="empty"><h3>아직 투표할 것이 없어요</h3><p>식당이나 코스 후보가 생기면 여기서 함께 골라요.</p></div>` : !ms.length ? `<div class="empty"><h3>누가 투표하나요?</h3><p>함께 가는 사람을 먼저 등록해 주세요.</p><div class="acts"><button class="btn main" data-a="go" data-to="people">사람 등록</button></div></div>` :
-      `<h2>지금 고르는 사람</h2><div class="seg">${ms.map(m => `<button data-a="me" data-id="${esc(m)}" aria-pressed="${m === me}">${esc(m)}</button>`).join("")}</div>${T.votes.map(q => `<h2>${esc(q.q)}</h2>${q.note ? `<p class="mute">${esc(q.note)}</p>` : ""}<ul>${q.choices.map(o => { const who = ms.filter(m => v[q.id]?.[m] === o.id); return `<li><button class="row" aria-pressed="${!!me && v[q.id]?.[me] === o.id}" data-a="vote" data-id="${esc(q.id)}" data-c="${esc(o.id)}"><span class="box">${icon("check")}</span><span class="grow"><h3>${esc(o.title)}</h3>${o.note ? `<p class="small mute">${esc(o.note)}</p>` : ""}${who.length ? `<p class="small">${esc(who.join(", "))}</p>` : ""}</span><b class="num">${who.length}표</b></button></li>`; }).join("")}</ul>`).join("")}${code() ? "" : `<p class="small mute" style="margin-top:12px">지금은 이 기기에만 저장됩니다. 가족 코드를 입력하면 함께 투표할 수 있습니다.</p>`}`}</div>`;
+    const ms = members(), me = S.get("me", ""), v = S.get("votes", {}), all = polls();
+    const card = q => {
+      const n = o => ms.filter(m => v[q.id]?.[m] === o.id), most = Math.max(...q.choices.map(o => n(o).length), 0), left = ms.filter(m => !v[q.id]?.[m]);
+      return `<h2>${esc(q.q)}</h2>${q.note || q.by ? `<p class="mute">${esc(q.note || `${q.by}님이 올린 투표${q.end ? ", 마감" : ""}`)}</p>` : ""}<ul>${q.choices.map(o => { const who = n(o), win = q.end && most && who.length === most, on = !!me && v[q.id]?.[me] === o.id; return `<li><button class="row" ${q.end ? "disabled" : ""} aria-pressed="${on}" data-a="vote" data-id="${esc(q.id)}" data-c="${esc(o.id)}"><span class="box">${icon("check")}</span><span class="grow"><h3>${esc(o.title)}</h3>${o.note ? `<p class="small mute">${esc(o.note)}</p>` : ""}${who.length ? `<p class="small">${esc(who.join(", "))}</p>` : ""}${win ? `<p class="small win">가장 많은 표를 받았습니다</p>` : ""}</span><b class="num">${who.length}표</b></button></li>`; }).join("")}</ul>${q.by && !q.end ? `<p class="small mute" style="margin-top:12px">${left.length ? `아직 고르지 않은 사람: ${esc(left.join(", "))}` : "모두 골랐습니다."}</p>` : ""}${q.by ? `<div class="acts">${q.end ? "" : `<button class="btn" data-a="pollMore" data-id="${esc(q.id)}">${icon("plus")}후보 추가</button>`}${q.by === me ? `<button class="btn" data-a="pollEnd" data-id="${esc(q.id)}">${q.end ? "다시 열기" : "마감"}</button><button class="btn" data-a="poll" data-id="${esc(q.id)}">바꾸기</button>` : ""}</div>` : ""}`;
+    };
+    return top("가족 투표", "", `<button class="rb soft" data-a="poll" aria-label="투표 만들기">${icon("plus")}</button>`) + `<div class="wrap">${all.length && !ms.includes(me) ? `<h2>누구신가요?</h2><div class="seg">${ms.map(m => `<button data-a="me" data-id="${esc(m)}">${esc(m)}</button>`).join("")}</div>` : ""}${all.map(card).join("") || `<div class="empty"><h3>아직 투표가 없습니다</h3><p>식당이나 코스 후보를 올리고 가족과 함께 골라 보세요.</p><div class="acts"><button class="btn main" data-a="poll">투표 만들기</button></div></div>`}${code() ? "" : `<p class="small mute" style="margin-top:18px">지금은 이 기기에만 저장됩니다. 가족 코드를 입력하면 함께 투표할 수 있습니다.</p>`}</div>`;
   },
   tips() {
     return top("현지 정보") + `<div class="wrap"><ul style="margin-top:8px">${G.tips.map(t => `<li class="row"><span class="grow"><h3>${t[0]}</h3><p>${t[1]}</p></span></li>`).join("")}</ul><h2>있으면 편한 앱</h2><ul>${G.apps.map(a => `<li class="row"><span class="grow"><h3><a href="${a[2]}" target="_blank" rel="noopener">${a[0]}</a></h3></span><span class="mute">${a[1]}</span></li>`).join("")}</ul></div>`;
@@ -760,7 +780,11 @@ const A = {
   fxload: () => loadFx(true),
   fxset: () => sheet(shead("환율 직접 입력") + `<form data-f="rate"><label for="rv">1유로는 몇 원인가요?</label><input id="rv" inputmode="decimal" required value="${fx()?.rate ?? ""}"><div class="acts"><button class="btn main wide">저장</button></div></form>`),
   who: () => nameSheet(), me: d => { S.set("me", d.id); adopt(); render(); sync(); },
-  vote: d => { const me = S.get("me", ""); if (!members().includes(me)) return toast("고르는 사람을 먼저 눌러 주세요"); const v = S.get("votes", {}); v[d.id] = v[d.id] || {}; v[d.id][me] === d.c ? delete v[d.id][me] : v[d.id][me] = d.c; S.set("votes", v); render(); },
+  poll: d => pollForm(d.id), pollRow: () => { const b = $("pcs"); b.insertAdjacentHTML("beforeend", pick1("", "", b.children.length + 1)); b.lastElementChild.focus(); },
+  pollMore: d => { if (!members().includes(S.get("me", ""))) return nameSheet(() => A.pollMore(d)); sheet(shead("후보 추가", esc(polls().find(q => q.id === d.id)?.q || "")) + `<form data-f="pollMore" data-id="${esc(d.id)}"><label for="pm">후보</label><input id="pm" required maxlength="60" autocomplete="off"><div class="acts"><button class="btn main wide">추가</button></div></form>`); },
+  pollEnd: d => { const { [d.id]: q } = S.get("polls", {}); if (!q) return; putPolls({ [d.id]: { ...q, end: q.end ? 0 : 1 } }); render(); toast(q.end ? "투표를 다시 열었습니다" : "투표를 마감했습니다"); },
+  pollDel: d => { if (!confirm("이 투표를 삭제할까요?")) return; putPolls(Object.fromEntries(Object.keys(S.get("polls", {})).filter(k => k === d.id || k.startsWith(d.id + "/")).map(k => [k, null]))); $("sheet").close(); render(); toast("삭제했습니다"); },
+  vote: d => { const me = S.get("me", ""); if (!members().includes(me)) return nameSheet(() => A.vote(d)); const v = S.get("votes", {}); v[d.id] = v[d.id] || {}; v[d.id][me] === d.c ? delete v[d.id][me] : v[d.id][me] = d.c; S.set("votes", v); render(); },
   delMember: d => { if (S.get("me", "") === d.id) S.set("me", ""); S.set("members", members().filter(m => m !== d.id)); render(); },
   ticket: d => ticketSheet(d.id, d.c),
   join: () => joinSheet("가족에게 받은 코드를 적어 주세요."),
@@ -769,6 +793,18 @@ const A = {
   backup, restore: () => $("file").click()
 };
 const F = {
+  poll: f => {
+    const id = f.dataset.id || uid(), o = S.get("polls", {}), now = Date.now(), out = {}, seen = new Set(); let n = 0;
+    for (const x of document.querySelectorAll("#pcs input")) {
+      const t = x.value.trim(), c = x.dataset.c, dup = seen.has(t); seen.add(t);
+      if (!t || dup) { if (c) out[id + "/" + c] = null; continue; }
+      const k = id + "/" + (c || uid()), was = o[k]; n++; if (was?.t !== t) out[k] = { t, by: was?.by || S.get("me", ""), at: was?.at || now + n };
+    }
+    if (n < 2) return toast("서로 다른 후보를 두 개 이상 적어 주세요");
+    const q = $("pq").value.trim(); if (!q) return; if (o[id]?.q !== q) out[id] = { by: S.get("me", ""), at: now, ...o[id], q };
+    putPolls(out); $("sheet").close(); render(); toast(f.dataset.id ? "저장했습니다" : "투표를 올렸습니다");
+  },
+  pollMore: f => { const t = $("pm").value.trim(), q = polls().find(x => x.id === f.dataset.id); if (!t || !q) return; if (q.choices.some(c => c.title === t)) return toast("이미 있는 후보입니다"); putPolls({ [q.id + "/" + uid()]: { t, by: S.get("me", ""), at: Date.now() } }); $("sheet").close(); render(); toast("후보를 추가했습니다"); },
   own: () => { const { item, kind, title, date, addr, note, time, about } = ownRead(), id = item || "x-" + uid(); if (!time && !about) draft.about = "오후"; const ab = time ? "" : about || "오후";
     putPlan(id, { kind, title, addr, note, date, time: time || PARTS.find(p => p[0] === ab)[1], about: ab }); $("sheet").close(); render(); landed(id, !item); toast(item ? "저장했습니다" : `${C.fmt(date)} 내 스케줄에 넣었습니다`); },
   plan: f => { const { id, date, about } = f.dataset, t = $("pt").value, isNew = !inPlan(id); putPlan(id, { date, time: t || PARTS.find(p => p[0] === about)?.[1] || "09:00", about: t ? "" : about || "오전" }); $("sheet").close(); render(); landed(id, isNew); toast(isNew ? `${C.fmt(date)} 내 스케줄에 넣었습니다` : `${C.fmt(date)} ${t || about || "오전"}으로 바꿨습니다`.replace("후으로", "후로")); },

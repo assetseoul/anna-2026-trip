@@ -256,3 +256,4 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 .rb.ping{color:var(--olive)}.rb.ping svg{animation:hop 3s ease-in-out infinite}.rb.ping::before,.rb.ping::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--olive);opacity:0;pointer-events:none;animation:ping 3s ease-out infinite}.rb.ping::after{animation-delay:.35s}
 @keyframes ping{0%{transform:scale(1);opacity:.65}45%,to{transform:scale(1.6);opacity:0}}@keyframes hop{0%,30%,to{transform:none}12%{transform:translateY(-3px)}22%{transform:translateY(1px)}}
 @media(prefers-reduced-motion:reduce){.rb.ping,.rb.ping *,.rb.ping::before,.rb.ping::after{animation:none}}
+.pc1+.pc1{margin-top:8px}.win{color:var(--olive);font-weight:600}.row:disabled{opacity:1;color:inherit;cursor:default}
