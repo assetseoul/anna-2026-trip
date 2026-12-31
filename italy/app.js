@@ -1111,12 +1111,12 @@ $("sheet").addEventListener("close", () => window.speechSynthesis?.cancel());
   const free = () => { box.offsetHeight; box.style.transition = box.style.transform = ""; };
   const filled = () => [...box.querySelectorAll("input,textarea")].some(i => i.value !== i.defaultValue);
   const drop = () => { if (g?.on) free(); g = null; };
-  box.addEventListener("touchstart", e => { drop(); const t = e.touches[0]; if (e.touches.length > 1 || box.scrollTop > 0 || e.target.closest(".tk,input,textarea,select,video") || filled()) return; g = { x: t.clientX, y: t.clientY, py: t.clientY, pt: e.timeStamp, v: 0, on: false }; }, { passive: true });
+  box.addEventListener("touchstart", e => { drop(); const t = e.touches[0]; if (e.touches.length > 1 || box.scrollTop > 0 || e.target.closest(".tk,input,textarea,select,video") || filled()) return; g = { x: t.clientX, y: t.clientY, py: t.clientY, pt: e.timeStamp, log: [[e.timeStamp, t.clientY]], on: false }; }, { passive: true });
   box.addEventListener("touchmove", e => { if (!g) return; if (e.touches.length > 1) return drop();
     const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
     if (!g.on) { if (!dx && !dy) return; if (dy <= Math.abs(dx) || box.scrollTop > 0 || !e.cancelable) { g = null; return; } g.on = true; }
-    if (e.cancelable) e.preventDefault(); const dt = e.timeStamp - g.pt; if (dt > 0) g.v = (t.clientY - g.py) / dt; g.py = t.clientY; g.pt = e.timeStamp; slide(Math.max(0, dy)); }, { passive: false });
-  box.addEventListener("touchend", e => { if (!g?.on) { g = null; return; } const dy = g.py - g.y, v = e.timeStamp - g.pt > 90 ? 0 : g.v; g = null; if (v > -.2 && (dy > Math.min(140, box.offsetHeight * .25) || (dy > 30 && v > .5))) box.close(); free(); });
+    if (e.cancelable) e.preventDefault(); g.py = t.clientY; g.pt = e.timeStamp; g.log = [...g.log.filter(x => g.pt - x[0] < 100), [g.pt, g.py]]; slide(Math.max(0, dy)); }, { passive: false });
+  box.addEventListener("touchend", e => { if (!g?.on) { g = null; return; } const dy = g.py - g.y, [t0, y0] = g.log[0], v = e.timeStamp - g.pt > 90 || g.pt <= t0 ? 0 : (g.py - y0) / (g.pt - t0); g = null; if (v > -.2 && (dy > Math.min(140, box.offsetHeight * .25) || (dy > 30 && v > .35))) box.close(); free(); });
   box.addEventListener("touchcancel", drop); }
 adopt(); invited(); bar(); render();
 { let m = ""; try { m = sessionStorage.getItem("italy-say"); sessionStorage.removeItem("italy-say"); } catch { /* 알림만 빠진다 */ } if (m) { toast(m); if (!T.locked && !members().includes(mineOf())) nameSheet(); } } loadFx(); loadWx(); loadAlbum(); if (T.locked) sync(); if (S.get("geo", 0)) locate(false);
