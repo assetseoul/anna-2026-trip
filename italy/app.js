@@ -66,10 +66,10 @@ const src = id => `italy/photos/${id}.jpg`;
 const loaded = new Set();
 /* 식당 카드: 등급이나 고른 이유를 이름 위에 적는다. 쓸 수 있는 사진이 없으면 색 카드로 보여 준다 */
 const AW = { 3: ["미슐랭 3스타", 3], 2: ["미슐랭 2스타", 2], 1: ["미슐랭 1스타", 1], bib: ["빕 구르망", 0] };
-/* 분류 픽토그램: 별 1~3개, 빕 구르망은 웃는 얼굴, 압도적인 평은 엄지, 오랜 전통은 모래시계, 요즘 인기는 불꽃 */
+/* 분류 픽토그램: 별 1~3개, 빕 구르망은 웃는 얼굴, 압도적 평점은 엄지, 오랜 전통은 모래시계, 요즘 인기는 불꽃 */
 const mark1 = x => ({ bib: "yum", loved: "thumb", legacy: "glass", hip: "flame" })[x.award || x.why] || "star";
-const WHY = { loved: "압도적인 평", legacy: "오랜 전통", hip: "요즘 인기" };
-const aw = x => `<i class="aw" role="img" aria-label="${x.award ? AW[x.award][0] : `${WHY[x.why]}, ${x.tag}`}">${icon(mark1(x)).repeat(x.award > 0 ? x.award : 1)}<span>${x.award > 0 ? "Michelin" : x.award ? "Bib Gourmand" : x.tag}</span></i>`;
+const WHY = { loved: "압도적 평점", legacy: "오랜 전통", hip: "요즘 인기" };
+const aw = x => `<i class="aw" role="img" aria-label="${x.award ? AW[x.award][0] : x.tag === WHY[x.why] ? x.tag : `${WHY[x.why]}, ${x.tag}`}">${icon(mark1(x)).repeat(x.award > 0 ? x.award : 1)}<span>${x.award > 0 ? "Michelin" : x.award ? "Bib Gourmand" : x.tag}</span></i>`;
 const dine = id => window.TODO.find(x => x.id === id && x.hours);
 const pic = id => dine(id) && !PH[id] ? `<span class="pic plate a${dine(id).award || dine(id).why}"></span>` : `<span class="pic"><img src="${src(id)}" alt="" loading="lazy"${loaded.has(src(id)) ? ' class="ok"' : ""}></span>`;
 const imgDone = e => { if (e.target.tagName === "IMG") { e.target.classList.add("ok"); if (e.type === "load") loaded.add(e.target.getAttribute("src")); } };
@@ -364,7 +364,7 @@ function locate(ask) {
 const card = p => { const got = found()[p.id]; return `<button class="pc" data-a="place" data-id="${p.id}">${pic(p.id)}<span class="t"><b lang="it">${esc(p.it)}</b>${p.name}</span>${got || pos ? `<span class="f">${got ? "다녀온 곳" : distText(dist(pos, p))}</span>` : ""}</button>`; };
 function placeSheet(id, arrived) {
   const p = poolOf(id); if (!p) { const o = ownOf(id); return o && cardOf(o) ? ownView(o) : eventOf(id) ? eventSheet(id) : undefined; } const got = found()[id];
-  sheet(`<div class="full">${pic(id)}<button class="x" data-a="close" aria-label="닫기">${icon("x")}</button><div><p class="kick">${arrived ? "도착했습니다" : p.from || (p.area ? `${p.cityName} ${p.area}` : p.cityName)}</p>${p.hours ? `<p class="aws">${aw(p)}${p.award > 0 ? `<span>${p.award}스타</span>` : p.type ? `<span>${WHY[p.why]}, ${p.type}</span>` : ""}</p>` : ""}<h2 lang="it">${esc(p.it)}</h2><p class="pin">${icon("pin")}${p.name}</p><p class="line">${p.line}</p>${PH[id]?.of ? `<p class="small ref">참고 사진: ${PH[id].of}</p>` : ""}</div></div>
+  sheet(`<div class="full">${pic(id)}<button class="x" data-a="close" aria-label="닫기">${icon("x")}</button><div><p class="kick">${arrived ? "도착했습니다" : p.from || (p.area ? `${p.cityName} ${p.area}` : p.cityName)}</p>${p.hours ? `<p class="aws">${aw(p)}${p.award > 0 ? `<span>${p.award}스타</span>` : p.type ? `<span>${p.tag === WHY[p.why] ? "" : WHY[p.why] + ", "}${p.type}</span>` : ""}</p>` : ""}<h2 lang="it">${esc(p.it)}</h2><p class="pin">${icon("pin")}${p.name}</p><p class="line">${p.line}</p>${PH[id]?.of ? `<p class="small ref">참고 사진: ${PH[id].of}</p>` : ""}</div></div>
   <div class="qa"><button data-a="listen" data-id="${id}">${icon("sound")}<span>설명 듣기</span></button><button data-a="upload" data-id="${id}">${icon("album")}<span>사진 올리기</span></button><button data-a="stamp" data-id="${id}" aria-pressed="${!!got}">${icon("check")}<span>${got ? "다녀온 곳" : "다녀왔어요"}</span></button></div>
   ${id === "francescana" && !T.demo ? `<div class="acts"><span class="tag">5월 6일 12:30 예약 확정</span></div>` : daysFor(p).length ? `<div class="acts">${addBtn(p)}</div>` : ""}${(l => l.length ? `<h2>담은 가족</h2><ul>${l.map(g => `<li class="row mt"><span class="grow"><h3>${esc(whoText(g.all))}</h3><p class="small mute">${C.fmt(g.date)}${g.all.every(m => when(m) === when(g)) ? ` ${when(g)}` : ""}</p></span>${mateBtn(g)}</li>`).join("")}</ul>` : "")(group(famPlan().filter(m => m.item === id)))}<p class="story">${p.story}</p>
   ${(p.more || []).map(([h, t, ph]) => `<h2>${h}</h2>${ph ? `<div class="inpic">${pic(ph)}</div>` : ""}<p class="story" style="margin-top:0">${t}</p>${ph ? credit(ph) : ""}`).join("")}
