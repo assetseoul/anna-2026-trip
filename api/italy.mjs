@@ -18,6 +18,23 @@ async function denied(req) {
   await new Promise(r => setTimeout(r, 700)); // 코드를 대입해 보는 시도를 늦춘다
   return json({ error: "code" }, 401);
 }
+/* 외우기 쉬운 짧은 코드(ITALY_PIN)를 긴 가족 코드로 바꿔 준다. 짧은 코드는 대입하기 쉬우니 견주기 전에 횟수를 먼저 적는다.
+   다섯 번 틀리면 한 시간 쉬고, 맞힌 사람 없이 서른 번 틀리면 닫는다(저장소의 pin.json 을 지우면 다시 열린다). 초대 링크와 이미 연결한 기기는 영향이 없다. */
+async function pin(req) {
+  const want = norm(process.env.ITALY_PIN), got = norm((await req.text()).slice(0, 100)), o = { access: "private", contentType: "application/json", allowOverwrite: true };
+  if (!want || !got) return json({ error: "code" }, 401);
+  for (let i = 0; i < 4; i++) {
+    const r = await get("pin.json", { access: "private", useCache: false }), was = r?.statusCode === 200 ? await new Response(r.stream).json() : { bad: 0, until: 0 };
+    if (was.bad >= 30 || was.until > Date.now()) return json({ error: "wait" }, 429);
+    const bad = was.bad + 1;
+    try { await put("pin.json", JSON.stringify({ bad, until: bad % 5 ? 0 : Date.now() + 36e5 }), { ...o, ...(r?.statusCode === 200 ? { ifMatch: r.blob.etag } : { allowOverwrite: false }) }); }
+    catch { await new Promise(r => setTimeout(r, 100 + Math.random() * 300)); continue; } // 동시에 들어온 시도도 하나씩 센다
+    if (!timingSafeEqual(hash(want), hash(got))) return json({ error: "code" }, 401);
+    await put("pin.json", JSON.stringify({ bad: 0, until: 0 }), o);
+    return json({ code: process.env.ITALY_FAMILY_CODE });
+  }
+  return json({ error: "wait" }, 429);
+}
 const file = u => {
   const p = u.searchParams.get("photo"), t = u.searchParams.get("ticket");
   if (p && /^[a-z0-9]{8,30}$/.test(p)) return `photo/${p}.jpg`;
@@ -49,6 +66,7 @@ export async function GET(req) {
 }
 
 export async function POST(req) {
+  if (new URL(req.url).searchParams.has("pin")) return pin(req);
   const no = await denied(req); if (no) return no;
   const u = new URL(req.url);
   const o = u.searchParams.get("orig");

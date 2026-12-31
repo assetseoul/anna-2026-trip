@@ -100,7 +100,7 @@ const api = async (q, body, c = code(), again = 2) => { // 연결이 잠깐 끊�
   const retry = async e => { if (!again || !navigator.onLine) throw e; await new Promise(ok => setTimeout(ok, again === 2 ? 1500 : 5000)); return api(q, body, c, again - 1); };
   let r; try { r = await fetch("/api/italy" + q, { method: body === undefined ? "GET" : "POST", headers: { "x-family-code": c }, body, cache: "no-store" }); } catch (e) { return retry(e); }
   if (r.ok) return r;
-  const e = Object.assign(new Error("공유 저장소 오류"), { status: r.status }); if ([400, 401, 404, 413].includes(r.status)) throw e; return retry(e);
+  const e = Object.assign(new Error("공유 저장소 오류"), { status: r.status }); if ([400, 401, 404, 413, 429].includes(r.status)) throw e; return retry(e);
 };
 const flat = (k, o) => Object.fromEntries(k === "votes" ? Object.entries(o).flatMap(([q, m]) => Object.entries(m).map(([n, c]) => [`votes/${q}/${n}`, c])) : Object.entries(o).map(([i, v]) => [`${k}/${i}`, v]));
 function push(cells) { S.raw("out", { ...S.get("out", {}), ...cells }); clearTimeout(push.t); push.t = setTimeout(sync, 700); }
@@ -187,8 +187,8 @@ async function sync() {
   } finally { busy = false; if (again) { again = false; sync(); } }
 }
 async function join(c, quiet) {
-  try { await (await api("", "{}", c)).json(); }
-  catch (e) { toast(e.status === 401 ? "가족 코드가 맞지 않습니다" : "연결하지 못했습니다. 인터넷을 확인해 주세요"); return false; }
+  try { if (c.replace(/[^a-z0-9]/gi, "").length < 12) c = (await (await api("?pin=1", c, "")).json()).code; await (await api("", "{}", c)).json(); } // 짧은 코드는 긴 코드로 바꿔 보관한다
+  catch (e) { toast(e.status === 429 ? "여러 번 틀려서 잠시 막혔습니다. 한 시간 뒤에 다시 하거나 초대 링크를 받아 주세요" : e.status === 401 ? "가족 코드가 맞지 않습니다" : "연결하지 못했습니다. 인터넷을 확인해 주세요"); return false; }
   S.raw("code", c); full = true;
   const mine = { ...flat("done", S.get("done", {})), ...flat("votes", S.get("votes", {})), ...flat("polls", S.get("polls", {})), ...["wish", "pick", "fix", "book"].reduce((o, k) => ({ ...o, ...flat(k, S.get(k, {})) }), {}) }; // 메모는 이 기기에만 둔다고 안내했던 것이라 보내지 않는다
   if (Object.keys(mine).length) S.raw("out", { ...Object.fromEntries(Object.entries(mine).map(([k, v]) => [k, [v, 1]])), ...S.get("out", {}) });
