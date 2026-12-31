@@ -69,7 +69,9 @@ const AW = { 3: ["미슐랭 3스타", 3], 2: ["미슐랭 2스타", 2], 1: ["미�
 /* 분류 픽토그램: 별 1~3개, 빕 구르망은 웃는 얼굴, 압도적 평점은 엄지, 오랜 전통은 모래시계, 요즘 인기는 불꽃, 가족 추천은 책갈피, 가볍게 한 잔은 와인잔 */
 const mark1 = x => ({ bib: "yum", loved: "thumb", legacy: "glass", hip: "flame", ours: "mark", sip: "wine" })[x.award || x.why] || "star";
 const WHY = { loved: "압도적 평점", legacy: "오랜 전통", hip: "요즘 인기", ours: "가족 추천", sip: "가볍게 한 잔" };
-const aw = x => `<i class="aw" role="img" aria-label="${x.award ? AW[x.award][0] : x.tag === WHY[x.why] ? x.tag : `${WHY[x.why]}, ${x.tag}`}">${icon(mark1(x)).repeat(x.award > 0 ? x.award : 1)}<span>${x.award > 0 ? "Michelin" : x.award ? "Bib Gourmand" : x.tag}</span></i>`;
+const aw1 = x => `<i class="aw" role="img" aria-label="${x.award ? AW[x.award][0] : x.tag === WHY[x.why] ? x.tag : `${WHY[x.why]}, ${x.tag}`}">${icon(mark1(x)).repeat(x.award > 0 ? x.award : 1)}<span>${x.award > 0 ? "Michelin" : x.award ? "Bib Gourmand" : x.tag}</span></i>`;
+// also 는 같은 가게에 붙는 두 번째 스티커다. 예) 오랜 전통이면서 저녁에 한 잔 하기 좋은 곳
+const aw = x => [x, ...(x.also || [])].map(aw1).join("");
 const dine = id => window.TODO.find(x => x.id === id && x.hours);
 const pic = id => dine(id) && !PH[id] ? `<span class="pic plate a${dine(id).award || dine(id).why}"></span>` : `<span class="pic"><img src="${src(id)}" alt="" loading="lazy"${loaded.has(src(id)) ? ' class="ok"' : ""}></span>`;
 const imgDone = e => { if (e.target.tagName === "IMG") { e.target.classList.add("ok"); if (e.type === "load") loaded.add(e.target.getAttribute("src")); } };
@@ -719,7 +721,7 @@ async function restore(file) {
 }
 function search(q) {
   q = q.trim().toLowerCase(); const has = (...a) => a.some(x => String(x || "").toLowerCase().includes(q));
-  $("hits").innerHTML = !q ? "" : (POOL.filter(x => has(x.name, x.it, x.cityName, x.cityIt, x.line, x.story, KIND[x.kind][2], x.award && AW[x.award][0], x.type, x.reason, x.area, x.dish, ...(x.look || []))).map(x => `<li><button class="row" data-a="item" data-id="${x.id}">${icon(x.hours ? mark1(x) : KIND[x.kind][0])}<span class="grow"><h3>${x.name}</h3><p class="small mute"><span lang="it">${esc(x.it)}</span></p></span></button></li>`).join("") + allEvents().filter(e => has(e.title, e.it, e.addr, e.note, ...(e.who || []), e.day.title, cityOf(e.day.city)?.name)).map(e => evRow(e, true)).join("")
+  $("hits").innerHTML = !q ? "" : (POOL.filter(x => has(x.name, x.it, x.cityName, x.cityIt, x.line, x.story, KIND[x.kind][2], x.award && AW[x.award][0], x.type, x.tag, ...(x.also || []).map(a => a.tag), x.reason, x.area, x.dish, ...(x.look || []))).map(x => `<li><button class="row" data-a="item" data-id="${x.id}">${icon(x.hours ? mark1(x) : KIND[x.kind][0])}<span class="grow"><h3>${x.name}</h3><p class="small mute"><span lang="it">${esc(x.it)}</span></p></span></button></li>`).join("") + allEvents().filter(e => has(e.title, e.it, e.addr, e.note, ...(e.who || []), e.day.title, cityOf(e.day.city)?.name)).map(e => evRow(e, true)).join("")
     + T.bookings.filter(b => has(b.title, b.when, b.detail, b.addr)).map(bkRow).join("")
     + G.phrases.flatMap(([, l], i) => l.map((p, j) => has(...p) ? phRow(p, i, j) : "")).join("")
     + G.tips.filter(t => has(...t)).map(t => `<li class="row"><span class="grow"><h3>${t[0]}</h3><p>${t[1]}</p></span></li>`).join("")) || `<li class="row mute">찾은 내용이 없어요.</li>`;
