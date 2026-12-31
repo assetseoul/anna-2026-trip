@@ -5,6 +5,7 @@
    members  ["이름", ...]
    cities   {id, name, it, lat, lon}
    days     {date:"YYYY-MM-DD", city:"rome", title, note, events:[...]}  city가 미정이면 생략. also는 그날 들를 수 있는 다른 도시
+            slots는 함께 정할 자리 [때, 도시, 그때 없는 사람]. 이미 예약했거나 이동하는 때는 넣지 않는다
    events   {id, time:"HH:MM", tz:"Asia/Seoul"|"Asia/Tokyo"(이탈리아 시각이 아닐 때만), type, title, it, addr, phone, url, note, status, place, who:["이름"](일부만 해당할 때), book(예약 id, e티켓 버튼), about:"오전"(시간 미정일 때 time 대신 보여줄 말), todo(명소 카드 id)}
             type: flight train car stay food sight shop walk rest
    bookings {id, kind:"flight|stay|train|car|ticket|food", title, when, detail, status:"확정|대기|필요",
@@ -41,22 +42,29 @@ window.TRIP = {
       { id: "a-tw405", book: "b-tw405", time: "19:15", type: "flight", title: "로마 도착", it: "TW405, Fiumicino T3", addr: "Aeroporto di Roma Fiumicino, Terminal 3", who: ["세원", "영학", "영심", "인현", "영은"] },
       { id: "a-ke931", book: "b-ke931", time: "19:30", type: "flight", title: "로마 도착", it: "KE931, Fiumicino T3", addr: "Aeroporto di Roma Fiumicino, Terminal 3", who: ["규식"] }
     ] },
-    { date: "2027-05-02", city: "rome", title: "로마 첫 번째 하루", events: [] },
-    { date: "2027-05-03", city: "rome", title: "로마 두 번째 하루", events: [] },
-    { date: "2027-05-04", city: "florence", title: "로마에서 피렌체로", note: "오전에 기차로 옮기고 오후부터 피렌체를 봅니다.", events: [
+    { date: "2027-05-02", slots: [["오전", "roma"], ["점심", "roma"], ["오후", "roma"], ["저녁", "roma"], ["밤", "roma"]],
+      city: "rome", title: "로마 첫 번째 하루", events: [] },
+    { date: "2027-05-03", slots: [["오전", "roma"], ["점심", "roma"], ["오후", "roma"], ["저녁", "roma"], ["밤", "roma"]],
+      city: "rome", title: "로마 두 번째 하루", events: [] },
+    { date: "2027-05-04", slots: [["점심", "firenze"], ["오후", "firenze"], ["저녁", "firenze"], ["밤", "firenze"]],
+      city: "florence", title: "로마에서 피렌체로", note: "오전에 기차로 옮기고 오후부터 피렌체를 봅니다.", events: [
       { id: "t-rofi", book: "b-rofi", time: "10:00", about: "오전", type: "train", title: "로마에서 피렌체로 이동", it: "Roma Termini – Firenze S. M. Novella", addr: "Roma Termini", note: "고속열차로 1시간 30분쯤. 열차 시간은 아직 정하지 않았습니다" }
     ] },
-    { date: "2027-05-05", city: "florence", also: ["Venezia"], title: "피렌체에서 온종일", events: [] },
-    { date: "2027-05-06", city: "modena", also: ["Bologna", "Milano", "Verona"], title: "모데나에서\u00a0점심, 밀라노로", events: [
+    { date: "2027-05-05", slots: [["오전", "firenze"], ["점심", "firenze"], ["오후", "firenze"], ["저녁", "firenze"], ["밤", "firenze"]],
+      city: "florence", also: ["Venezia"], title: "피렌체에서 온종일", events: [] },
+    { date: "2027-05-06", slots: [["저녁", "milano"], ["밤", "milano"]],
+      city: "modena", also: ["Bologna", "Milano", "Verona"], title: "모데나에서\u00a0점심, 밀라노로", events: [
       { id: "t-fimo", book: "b-car", time: "09:30", about: "오전", type: "car", title: "피렌체에서 모데나로 이동", it: "Firenze – Modena", addr: "Via Stella 22, 41121 Modena", note: "전세 차량으로 2시간쯤. 바로 가면 9시 30분쯤, 볼로냐에 들르면 8시쯤 출발하세요" },
       { id: "x-bologna", time: "09:31", about: "선택", type: "walk", title: "볼로냐 잠깐 들르기", it: "Piazza Maggiore, Bologna", addr: "Piazza Maggiore, Bologna", note: "갈 수도 있는 일정. 8시쯤 피렌체에서 출발하면 볼로냐에서 1시간쯤 걷고 점심에 맞출 수 있습니다" },
       { id: "l-franc", book: "b-franc", time: "12:30", type: "food", title: "오스테리아 프란체스카나 점심", it: "Osteria Francescana", addr: "Osteria Francescana, Via Stella 22, 41121 Modena", url: "https://osteriafrancescana.it/", todo: "francescana", note: "예약 확정" },
       { id: "t-momi", book: "b-car", time: "16:30", about: "오후", type: "car", title: "모데나에서 밀라노로 이동", it: "Modena – Milano", addr: "Milano", note: "전세 차량으로 2시간 30분쯤. 출발 시각은 아직 정하지 않았습니다" }
     ] },
-    { date: "2027-05-07", city: "milan", also: ["Verona", "Venezia"], title: "규식, 영은 먼저 출발", events: [
+    { date: "2027-05-07", slots: [["오전", "milano"], ["점심", "milano"], ["오후", "milano"], ["저녁", "milano", ["규식", "영은"]]],
+      city: "milan", also: ["Verona", "Venezia"], title: "규식, 영은 먼저 출발", events: [
       { id: "f-ke928-07", book: "b-ke928-07", time: "22:00", type: "flight", title: "밀라노 출발, 인천 경유 도쿄행", it: "KE928, Malpensa T1", addr: "Aeroporto di Milano Malpensa, Terminal 1", who: ["규식", "영은"], note: "인천 T2에 다음 날 16:35 도착" }
     ] },
-    { date: "2027-05-08", city: "milan", also: ["Verona", "Venezia"], title: "이탈리아 마지막 날", events: [
+    { date: "2027-05-08", slots: [["오전", "milano", ["규식", "영은"]], ["점심", "milano", ["규식", "영은"]], ["오후", "milano", ["규식", "영은"]]],
+      city: "milan", also: ["Verona", "Venezia"], title: "이탈리아 마지막 날", events: [
       { id: "a-ke928-07", book: "b-ke928-07", time: "16:35", tz: "Asia/Seoul", type: "flight", title: "인천 도착, 환승", it: "KE928", who: ["규식", "영은"], note: "인천 T2. 환승 3시간 55분" },
       { id: "f-ke717", book: "b-ke928-07", time: "20:30", tz: "Asia/Seoul", type: "flight", title: "인천 출발", it: "KE751", who: ["규식", "영은"], note: "인천 T2 출발, 하네다 T3 22:50 도착" },
       { id: "f-ke928-08", book: "b-ke928-08", time: "22:00", type: "flight", title: "밀라노 출발", it: "KE928, Malpensa T1", addr: "Aeroporto di Milano Malpensa, Terminal 1", who: ["세원", "영학", "영심", "인현"], note: "인천 T2에 다음 날 16:35 도착" }

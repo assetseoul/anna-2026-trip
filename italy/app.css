@@ -270,3 +270,12 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 :has(>.dc .aw+.aw)>.dc .pc:has(.aw),.dg:has(.aw+.aw) .dc:nth-child(n) .pc:has(.aw){aspect-ratio:3/4.6}
 @media(max-width:359px){:has(>.dc .aw+.aw)>.dc .pc:has(.aw),.dg:has(.aw+.aw) .dc:nth-child(n) .pc:has(.aw){aspect-ratio:3/5.8}}
 @media(max-width:359px){.dc .pc:has(.aw),.dg .dc:nth-child(n) .pc:has(.aw){aspect-ratio:3/5.3}}
+/* 찜과 정하기 */
+.add.on .i,.wish[aria-pressed=true] .i,.hb[aria-pressed=true] .i,.in .i path[d^="M12 20s"]{fill:currentColor}
+.fans{margin-top:12px}
+.row.slot>svg.i{align-self:center;color:var(--mute);width:20px;height:20px;padding:0;margin:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.none{margin:14px 0 0}.none+.seg{margin-top:0}.none+.seg button{color:var(--link);font-weight:600}
+.cand .ph{flex:none}.cand .grow>button{display:block;width:100%}.cand .grow>p{margin-top:4px}
+.hb{flex:none;display:grid;justify-items:center;align-content:start;gap:1px;width:44px;min-height:56px;padding-top:8px;color:var(--link);text-align:center}.hb .i{width:27px;height:27px}.hb[aria-pressed=true]{color:var(--red)}.hb b{font-size:14px;line-height:1.3;font-weight:600}
+.set{min-height:44px;margin-bottom:-10px;font-size:15px;font-weight:600;color:var(--link)}
+.at{display:flex;align-items:center;gap:12px;margin:12px 0 2px;color:var(--mute);font-weight:500}.at span{flex:none}.at input{width:150px}

@@ -1,5 +1,5 @@
 /* 이탈리아 2027 가족 공유. 가족 코드(ITALY_FAMILY_CODE)를 아는 사람만 읽고 쓸 수 있다.
-   비공개 Blob 저장소에 state.json(투표와 후보, 메모, 사람별 스케줄, 사진 목록), photo/*.jpg(줄인 사진), orig/*(원본 사진과 영상), ticket/*.jpg 를 둔다.
+   비공개 Blob 저장소에 state.json(투표와 후보, 찜과 함께 정한 곳, 메모, 사람별 스케줄, 사진 목록), photo/*.jpg(줄인 사진), orig/*(원본 사진과 영상), ticket/*.jpg 를 둔다.
    원본은 커서 함수를 거치지 않는다. 파일 하나에만 쓸 수 있는 짧은 허가를 내주면 휴대폰이 저장소에 바로 올리고 받는다. */
 import { timingSafeEqual, createHash } from "node:crypto";
 import { get, put, del, head, list, issueSignedToken, presignUrl } from "@vercel/blob";
@@ -8,7 +8,7 @@ import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const hash = s => createHash("sha256").update(s).digest();
 const json = (o, status = 200) => Response.json(o, { status, headers: { "Cache-Control": "no-store" } });
-const KEY = /^(done|notes|votes|polls|photo|plan)\/[\p{L}\p{N}_.\-/]{1,100}$/u;
+const KEY = /^(done|notes|votes|polls|photo|plan|wish|pick|fix)\/[\p{L}\p{N}_.\-/]{1,100}$/u;
 const MAX = 4_400_000, BIG = 8e9, ALL = 200e9; // 원본 한 개와 전체의 한도. 요금이 뜻밖에 늘지 않게 막는다
 const ORIG = /^([a-z0-9]{8,30})\.[a-z0-9]{2,5}$/;
 
