@@ -247,3 +247,6 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 .who{display:flex;gap:12px;align-items:center;min-height:44px;margin:-10px 0;color:inherit;font:inherit}.who b{font-weight:600;color:var(--link)}
 .past{opacity:.45}
 .seg.big{gap:18px}.seg.big button{font-size:20px}.rail+.wrap .seg.big{margin-top:44px}
+
+.mate{flex:none;align-self:center;min-height:44px;padding:0 0 0 8px;font-size:15px;font-weight:600;color:var(--link);white-space:nowrap}.row.mt{padding:12px 0}
+.dday{font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-.02em;margin-bottom:8px;font-variant-numeric:tabular-nums}
