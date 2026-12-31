@@ -371,12 +371,9 @@ const V = {
       .sort((a, b) => (a.deadline?.date || "9") < (b.deadline?.date || "9") ? -1 : 1);
     const steps = [["여행 날짜", T.start && `${C.fmt(T.start)}${T.end ? " – " + C.fmt(T.end) : ""}`], ["함께 가는 사람", members().length && members().join(", ")],
       ["정해진 도시", T.cities.length && T.cities.map(c => c.name).join(", ")], ["항공편", T.bookings.some(b => b.kind === "flight") && "등록됨"], ["숙소", T.bookings.some(b => b.kind === "stay") && "등록됨"], ["날짜별 일정", T.days.length && T.days.every(d => d.events.length) && "완성"]];
-    const c = day && cityOf(day.city), left = T.start ? C.gap(kr.date, T.start) : 0;
-    // 떠나기 전에는 날마다 우리가 갈 곳의 사진으로 바뀐다
-    const daily = left > 0 && !T.demo ? POOL.filter(x => ["see", "walk"].includes(x.kind) && T.days.some(d => cityOf(d.city)?.it === x.cityIt)) : [];
-    const shot = here?.id || (c ? cityPhoto(c) : daily.length ? daily[(left * 7) % daily.length].id : "hero"), at = poolOf(shot);
+    const c = day && cityOf(day.city), shot = here?.id || (c ? cityPhoto(c) : "hero"), at = poolOf(shot);
     return `<section class="hero">${pic(shot)}<div class="bar1 num"><span>Roma <b>${rome.time}</b></span><span>Seoul <b>${kr.time}</b></span></div>
-    <div class="low">${left > 0 ? `<p class="dday" aria-label="${big}">D-${left}</p>` : `<p class="kick">${big}</p>`}<h1 lang="it">${here ? esc(here.it) : c ? esc(c.it) : "La nostra<br>Italia"}</h1><p class="pin">${at ? `${at.name}, ${at.cityName}` : esc(T.title)}</p>
+    <div class="low"><p class="kick">${big}</p><h1 lang="it">${here ? esc(here.it) : c ? esc(c.it) : "La nostra<br>Italia"}</h1><p class="pin">${at ? `${at.name}, ${at.cityName}` : esc(T.title)}</p>
     <button class="find" data-a="go" data-to="search"><span>어디로 갈까요</span><i>${icon("search")}</i></button></div></section>
     ${n ? `<button class="next" data-a="event" data-id="${esc(n.id)}"><span class="small">다음 일정 ${n.date === t ? "" : C.fmt(n.date) + " "}<b class="num">${esc(n.about || n.time || "")}</b>${TZ[n.tz] ? ` ${TZ[n.tz]} 시각` : ""}</span><strong>${esc(n.title)}</strong>${n.who ? `<span class="small">${esc(n.who.join(", "))}</span>` : ""}</button>` : ""}
     <div class="duo"><button data-a="go" data-to="spots">${pic("vecchio")}<span>명소</span></button><button data-a="go" data-to="mine">${pic("trastevere")}<span>내 스케줄${plan().length ? ` ${plan().length}` : ""}</span></button></div>
