@@ -798,9 +798,9 @@ function search(q) {
 }
 
 /* ── 동작 ── */
-let tt; function toast(m, undo) {
+let tt; function toast(m, undo, label = "되돌리기") {
   const t = $("toast"); ($("sheet").open ? $("sheet") : document.body).append(t); t.textContent = m; t.classList.add("on"); t.classList.toggle("act", !!undo);
-  if (undo) { const b = document.createElement("button"); b.textContent = "되돌리기"; b.onclick = () => { t.classList.remove("on", "act"); undo(); }; t.append(b); }
+  if (undo) { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { t.classList.remove("on", "act"); undo(); }; t.append(b); }
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on", "act"), undo ? 5000 : 2600);
 }
 /* ── 움직임: 담기, 빼기, 완료. 동작 줄이기를 켠 기기에서는 쓰지 않는다 ── */
@@ -855,6 +855,7 @@ const A = {
     const me = mineOf(), on = !look().wish(me, d.id), open = $("sheet").open; S.set("wish", { ...S.get("wish", {}), [`${me}/${d.id}`]: on ? 1 : 0 }); buzz(on ? 12 : 8); render();
     if (open) { const y = $("sheet").scrollTop; placeSheet(d.id); $("sheet").scrollTop = y; pop($("sheet").querySelector(".wish svg"), .3); }
     const b = $add(d.id); if (b) { pop(b, on ? .3 : 1.4); if (on) { b.classList.add("burst"); setTimeout(() => b.classList.remove("burst"), 700); } }
+    if (!open) on && daysFor(poolOf(d.id)).length && !inPlan(d.id) && !allFix().some(m => m.item === d.id) ? toast("찜했습니다", () => addSheet(d.id), "날짜 정하기") : toast(on ? "찜했습니다" : "찜을 취소했습니다");
   }),
   pick: d => named(() => {
     const me = mineOf(), s = slotOf(d.id); if (!s.who.includes(me)) return toast("이때는 함께 있지 않아 고를 수 없습니다");
