@@ -1,4 +1,4 @@
-/* 이탈리아 2027 가족 공유. 가족 코드(ITALY_FAMILY_CODE)를 아는 사람만 읽고 쓸 수 있다.
+/* 이탈리아 2027 가족 공유. 일정, 이름, 항공편, 예약은 trip.json 에 있다. 가족 코드(ITALY_FAMILY_CODE)를 아는 사람만 읽고 쓸 수 있다.
    비공개 Blob 저장소에 state.json(투표와 후보, 찜과 함께 정한 곳, 메모, 사람별 스케줄, 사진 목록), photo/*.jpg(줄인 사진), orig/*(원본 사진과 영상), ticket/*.jpg 를 둔다.
    원본은 커서 함수를 거치지 않는다. 파일 하나에만 쓸 수 있는 짧은 허가를 내주면 휴대폰이 저장소에 바로 올리고 받는다. */
 import { timingSafeEqual, createHash } from "node:crypto";
@@ -8,7 +8,7 @@ import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const hash = s => createHash("sha256").update(s).digest();
 const json = (o, status = 200) => Response.json(o, { status, headers: { "Cache-Control": "no-store" } });
-const KEY = /^(done|notes|votes|polls|photo|plan|wish|pick|fix)\/[\p{L}\p{N}_.\-/]{1,100}$/u;
+const KEY = /^(done|notes|votes|polls|photo|plan|wish|pick|fix|book)\/[\p{L}\p{N}_.\-/]{1,100}$/u;
 const MAX = 4_400_000, BIG = 8e9, ALL = 200e9; // 원본 한 개와 전체의 한도. 요금이 뜻밖에 늘지 않게 막는다
 const ORIG = /^([a-z0-9]{8,30})\.[a-z0-9]{2,5}$/;
 
@@ -38,6 +38,10 @@ export async function GET(req) {
     if (!await head(pathname).catch(() => null)) return json({ error: "none" }, 404);
     return json({ url: (await presignUrl(await issueSignedToken({ pathname, operations: ["get"], validUntil }), { operation: "get", pathname, access: "private", validUntil })).presignedUrl });
   }
+  if (u.searchParams.has("trip")) {
+    const r = await get("trip.json", { access: "private", useCache: false });
+    return r?.statusCode === 200 ? new Response(r.stream, { headers: { "Content-Type": "application/json", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" } }) : json({ error: "none" }, 404);
+  }
   const path = file(u); if (!path) return json({ error: "bad" }, 400);
   const r = await get(path, { access: "private" });
   if (r?.statusCode !== 200) return json({ error: "none" }, 404);
@@ -55,6 +59,13 @@ export async function POST(req) {
     const was = await head(pathname).catch(() => null); if (was) return json({ done: 1 });
     if (Object.entries(cells).reduce((n, [k, [v]]) => n + (k.startsWith("photo/") && +v?.os || 0), size) > ALL) return json({ error: "full" }, 413);
     return json({ token: await generateClientTokenFromReadWriteToken({ pathname, maximumSizeInBytes: size, validUntil: Date.now() + 36e5, addRandomSuffix: false, allowOverwrite: false }) });
+  }
+  if (u.searchParams.has("trip")) { // 여행 데이터를 통째로 바꾼다. 바꾸기 전 것은 trip/ 아래에 남긴다
+    const s = await req.text(); let t; try { t = JSON.parse(s); } catch { /* 아래에서 거른다 */ }
+    if (s.length > 3e5 || t?.id !== "italy-2027" || ![t.members, t.days, t.bookings, t.cities].every(x => Array.isArray(x) && x.length)) return json({ error: "bad" }, 400);
+    const o = { access: "private", contentType: "application/json" }, was = await get("trip.json", { access: "private", useCache: false });
+    if (was?.statusCode === 200) await put(`trip/${Date.now()}.json`, await new Response(was.stream).text(), o);
+    await put("trip.json", s, { ...o, allowOverwrite: true }); return json({ ok: 1 });
   }
   if (u.search) {
     const path = file(u), b = Buffer.from(await req.arrayBuffer());
