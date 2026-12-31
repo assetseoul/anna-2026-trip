@@ -234,6 +234,11 @@ function photoSheet(id) {
   const nm = a.place ? nameOf(a.place, a.name) : "", has = a.place && (poolOf(a.place) || ownOf(a.place) || eventOf(a.place)), d = new Date(a.at);
   sheet(`<div class="view"><img src="${urlOf(a)}" alt="${esc(a.by)}님이 올린 사진"><button class="x" data-a="close" aria-label="닫기">${icon("x")}</button></div><h2 style="margin-top:20px">${esc(a.by)}님이 올린 사진</h2><p class="mute num">${nm ? nm + ", " : ""}${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}</p><div class="acts"><a class="btn main" href="${urlOf(a)}" download="italia-${esc(a.id)}.jpg">${icon("save")}저장</a>${has ? `<button class="btn" data-a="item" data-id="${esc(a.place)}">${nm} 카드</button>` : ""}${a.by === S.get("me", "") ? `<button class="btn" data-a="delPhoto" data-id="${esc(id)}">${icon("trash")}삭제</button>` : ""}</div>`);
 }
+/* 원본 폴더: 앱에는 줄인 사진을 두고, 앨범과 영상을 만들 원본은 구글 드라이브 폴더에 모은다. 주소는 가족 저장소에만 둔다 */
+const DRIVE = /^https:\/\/drive\.google\.com\/drive\/(u\/\d+\/)?(folders\/|mobile\/folders\/)[\w-]{10,}([?#/][^\s"<>]*)?$/;
+const folder = () => { const u = S.get("notes", {})["originals"] || ""; return DRIVE.test(u) ? u : ""; };
+const folderHtml = () => { if (!code()) return ""; const u = folder(); return `<h2>원본 모으기</h2><p>앱에는 빨리 보이도록 줄인 사진이 올라갑니다. 앨범과 영상을 만들 원본 사진과 동영상은 구글 드라이브에 모아 주세요.</p><div class="acts">${u ? `<a class="btn main" href="${esc(u)}" target="_blank" rel="noopener">${icon("album")}원본 폴더 열기</a><button class="btn" data-a="folder">주소 바꾸기</button>` : `<button class="btn main" data-a="folder">원본 폴더 연결</button>`}</div>`; };
+const folderSheet = () => sheet(shead("원본 폴더 연결", "한 사람만 하면 됩니다") + `<ul class="look" style="margin-top:14px"><li>구글 드라이브에서 여행 폴더를 만듭니다.</li><li>폴더 공유에서 가족을 편집자로 추가합니다.</li><li>링크 복사를 누르고 아래에 붙여 넣습니다.</li></ul><form data-f="folder"><label for="fu">폴더 링크</label><input id="fu" type="url" required autocomplete="off" placeholder="https://drive.google.com/drive/folders/" value="${esc(folder())}"><div class="acts"><button class="btn main wide">연결</button></div></form>`);
 let afterName = null;
 function nameSheet(then) {
   afterName = then; const ms = members();
@@ -466,6 +471,7 @@ const V = {
     return top("앨범", album.length ? `가족 사진 ${album.length}장` : "", `<button class="rb soft" data-a="upload" aria-label="사진 올리기">${icon("plus")}</button>`) + `<div class="wrap">
     ${who.length > 1 ? `<div class="seg"><button data-a="go" data-to="album" aria-pressed="${!arg}">모두</button>${who.map(w => `<button data-a="go" data-to="album/${esc(encodeURIComponent(w))}" aria-pressed="${w === arg}">${esc(w)}</button>`).join("")}</div>` : ""}
     ${groups.map(g => `<h2 class="num">${g.d.getMonth() + 1}월 ${g.d.getDate()}일</h2><div class="grid">${g.l.map(thumb).join("")}</div>`).join("") || `<p class="mute" style="margin-top:28px">명소 카드에서 사진을 올리면 장소 이름까지 함께 남습니다.</p>`}
+    ${folderHtml()}
     ${code() ? `<p class="small mute" style="margin-top:22px">가족 모두가 같은 앨범을 봅니다.${album.some(a => !a.up) ? ` ${album.filter(a => !a.up).length}장은 아직 올리지 못했고 인터넷에 연결되면 올라갑니다.` : ""}</p>` : `<div class="empty"><h3>아직 이 기기에만 저장됩니다</h3><p>가족 코드를 입력하면 서로 올린 사진을 함께 볼 수 있습니다.</p><div class="acts"><button class="btn main" data-a="join">가족 코드 입력</button></div></div>`}</div>`;
   },
   book() {
@@ -664,7 +670,7 @@ const A = {
   driver: d => sheet(shead("기사님께 보여주기") + `<div class="show" lang="it">${esc(d.n && d.n !== d.q ? d.n + ", " : "")}${esc(d.q)}<small>Mi porti a questo indirizzo, per favore.</small></div>`),
   say: d => { const [i, j] = d.id.split("."), p = G.phrases[i][1][j]; sheet(shead("보여주기") + `<div class="show" lang="it">${p[0]}<small lang="ko">${p[2]}<br>${p[1]}</small></div><div class="acts"><button class="btn main" data-a="speak" data-q="${esc(p[0])}">${icon("sound")}소리로 듣기</button></div>`); },
   item: d => placeSheet(d.id), add: d => addSheet(d.id), pickDay: d => { const t = $("pt").value; addSheet(d.id, d.c, $("sheet").querySelector("form").dataset.about); $("pt").value = t; }, pickPart: d => addSheet(d.id, $("sheet").querySelector("form").dataset.date, d.c),
-  unplan: d => unplan(d.id), dayAdd: d => dayAdd(d.c), own: d => ownForm({ kind: d.id, date: d.c, about: d.id === "meal" ? "점심" : "오후" }), ownEdit: d => { const m = inPlan(d.id); if (m) ownForm({ ...m }); },
+  folder: () => folderSheet(), unplan: d => unplan(d.id), dayAdd: d => dayAdd(d.c), own: d => ownForm({ kind: d.id, date: d.c, about: d.id === "meal" ? "점심" : "오후" }), ownEdit: d => { const m = inPlan(d.id); if (m) ownForm({ ...m }); },
   ownSet: d => { const o = { ...ownRead(), [d.id]: d.c }, y = $("sheet").scrollTop; if (d.id === "about") o.time = ""; else if (o.time) o.about = ""; ownForm(o); $("sheet").scrollTop = y; },
   mate: d => { const go = () => { const [date, time, about] = d.c.split("|"), was = inPlan(d.id), { kind, title, addr } = ownOf(d.id) || {}; putPlan(d.id, { date, time, about, ...(poolOf(d.id) ? {} : { kind, title, addr, note: was?.note || "" }) }); $("sheet").close(); render(); landed(d.id, !was); toast(was ? `${C.fmt(date)}로 옮겨 같이 갑니다` : `${C.fmt(date)} 내 스케줄에 넣었습니다`); }; members().includes(mineOf()) ? go() : nameSheet(go); },
   place: d => placeSheet(d.id), locate: () => { toast("위치를 찾고 있어요"); locate(true); if (tab() === "spots") render(); },
@@ -688,6 +694,7 @@ const A = {
   backup, restore: () => $("file").click()
 };
 const F = {
+  folder: () => { const u = $("fu").value.trim(); if (!DRIVE.test(u)) return toast("구글 드라이브 폴더 링크를 붙여 넣어 주세요"); S.set("notes", { ...S.get("notes", {}), originals: u }); $("sheet").close(); render(); toast("원본 폴더를 연결했습니다"); },
   own: () => { const { item, kind, title, date, addr, note, time, about } = ownRead(), id = item || "x-" + uid(); if (!time && !about) draft.about = "오후"; const ab = time ? "" : about || "오후";
     putPlan(id, { kind, title, addr, note, date, time: time || PARTS.find(p => p[0] === ab)[1], about: ab }); $("sheet").close(); render(); landed(id, !item); toast(item ? "저장했습니다" : `${C.fmt(date)} 내 스케줄에 넣었습니다`); },
   plan: f => { const { id, date, about } = f.dataset, t = $("pt").value, isNew = !inPlan(id); putPlan(id, { date, time: t || PARTS.find(p => p[0] === about)?.[1] || "09:00", about: t ? "" : about || "오전" }); $("sheet").close(); render(); landed(id, isNew); toast(isNew ? `${C.fmt(date)} 내 스케줄에 넣었습니다` : `${C.fmt(date)} ${t || about || "오전"}으로 바꿨습니다`.replace("후으로", "후로")); },
