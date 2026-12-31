@@ -47,7 +47,7 @@ const maps = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURI
 const place = e => e.addr || e.it || "";
 
 /* ── 아이콘 ── */
-const I = { yum: "M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17M8.800 9.500v.8M15.200 9.500v.8M7.800 13.500c2.400 1.700 6 1.700 8.400 0M12.200 14.700v1.500a1.700 1.700 0 0 0 3.300 0v-2.100",
+const I = { mark: "M6.500 4h11v16.500L12 16.300 6.500 20.500zM12 13s-2.900-1.700-2.900-3.700a1.600 1.600 0 0 1 2.900-.9 1.600 1.600 0 0 1 2.900.9C14.900 11.300 12 13 12 13z", yum: "M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17M8.800 9.500v.8M15.200 9.500v.8M7.800 13.500c2.400 1.700 6 1.700 8.400 0M12.200 14.700v1.500a1.700 1.700 0 0 0 3.300 0v-2.100",
   thumb: "M4 11h3.500v9H4zM7.500 11l3.700-7.200c1.700 0 2.600 1.100 2.300 2.700L12.900 9.500h5a2 2 0 0 1 2 2.400l-1.300 6.400a2.200 2.200 0 0 1-2.200 1.700H7.500", glass: "M6.500 3.500h11M6.500 20.500h11M8 3.500v3.200c0 2.300 4 3.600 4 5.300s-4 3-4 5.300v3.200M16 3.500v3.200c0 2.300-4 3.600-4 5.300s4 3 4 5.300v3.200M10 17.800h4",
   flame: "M12 3c.6 3.200 5.800 5.600 5.800 11A5.800 5.800 0 0 1 12 20.500 5.800 5.800 0 0 1 6.200 14c0-2.300 1.200-3.900 2.400-5.100.3 1.500 1 2.400 1.900 2.800C10.200 8.500 10.700 5.300 12 3z", heart: "M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z", chef: "M7 20h10M7 16.500V20h10v-3.500M7 16.500a4.200 4.200 0 0 1-.6-8.300A5.800 5.800 0 0 1 17.600 8.200a4.200 4.200 0 0 1-.6 8.300z", play: "M8 5l11 7-11 7z", cafe: "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 3v3M12.500 3v3",
   home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z", cal: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", ticket: "M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10",
@@ -66,9 +66,9 @@ const src = id => `italy/photos/${id}.jpg`;
 const loaded = new Set();
 /* 식당 카드: 등급이나 고른 이유를 이름 위에 적는다. 쓸 수 있는 사진이 없으면 색 카드로 보여 준다 */
 const AW = { 3: ["미슐랭 3스타", 3], 2: ["미슐랭 2스타", 2], 1: ["미슐랭 1스타", 1], bib: ["빕 구르망", 0] };
-/* 분류 픽토그램: 별 1~3개, 빕 구르망은 웃는 얼굴, 압도적 평점은 엄지, 오랜 전통은 모래시계, 요즘 인기는 불꽃 */
-const mark1 = x => ({ bib: "yum", loved: "thumb", legacy: "glass", hip: "flame" })[x.award || x.why] || "star";
-const WHY = { loved: "압도적 평점", legacy: "오랜 전통", hip: "요즘 인기" };
+/* 분류 픽토그램: 별 1~3개, 빕 구르망은 웃는 얼굴, 압도적 평점은 엄지, 오랜 전통은 모래시계, 요즘 인기는 불꽃, 가족 추천은 책갈피 */
+const mark1 = x => ({ bib: "yum", loved: "thumb", legacy: "glass", hip: "flame", ours: "mark" })[x.award || x.why] || "star";
+const WHY = { loved: "압도적 평점", legacy: "오랜 전통", hip: "요즘 인기", ours: "가족 추천" };
 const aw = x => `<i class="aw" role="img" aria-label="${x.award ? AW[x.award][0] : x.tag === WHY[x.why] ? x.tag : `${WHY[x.why]}, ${x.tag}`}">${icon(mark1(x)).repeat(x.award > 0 ? x.award : 1)}<span>${x.award > 0 ? "Michelin" : x.award ? "Bib Gourmand" : x.tag}</span></i>`;
 const dine = id => window.TODO.find(x => x.id === id && x.hours);
 const pic = id => dine(id) && !PH[id] ? `<span class="pic plate a${dine(id).award || dine(id).why}"></span>` : `<span class="pic"><img src="${src(id)}" alt="" loading="lazy"${loaded.has(src(id)) ? ' class="ok"' : ""}></span>`;
@@ -364,7 +364,7 @@ function locate(ask) {
 const card = p => { const got = found()[p.id]; return `<button class="pc" data-a="place" data-id="${p.id}">${pic(p.id)}<span class="t"><b lang="it">${esc(p.it)}</b>${p.name}</span>${got || pos ? `<span class="f">${got ? "다녀온 곳" : distText(dist(pos, p))}</span>` : ""}</button>`; };
 function placeSheet(id, arrived) {
   const p = poolOf(id); if (!p) { const o = ownOf(id); return o && cardOf(o) ? ownView(o) : eventOf(id) ? eventSheet(id) : undefined; } const got = found()[id];
-  sheet(`<div class="full">${pic(id)}<button class="x" data-a="close" aria-label="닫기">${icon("x")}</button><div><p class="kick">${arrived ? "도착했습니다" : p.from || (p.area ? `${p.cityName} ${p.area}` : p.cityName)}</p>${p.hours ? `<p class="aws">${aw(p)}${p.award > 0 ? `<span>${p.award}스타</span>` : p.type ? `<span>${p.tag === WHY[p.why] ? "" : WHY[p.why] + ", "}${p.type}</span>` : ""}</p>` : ""}<h2 lang="it">${esc(p.it)}</h2><p class="pin">${icon("pin")}${p.name}</p><p class="line">${p.line}</p>${PH[id]?.of ? `<p class="small ref">참고 사진: ${PH[id].of}</p>` : ""}</div></div>
+  sheet(`<div class="full">${pic(id)}<button class="x" data-a="close" aria-label="닫기">${icon("x")}</button><div><p class="kick">${arrived ? "도착했습니다" : p.from || (p.area ? `${p.cityName} ${p.area}` : p.cityName)}</p>${p.hours ? `<p class="aws">${aw(p)}${p.award > 0 ? `<span>${p.award}스타</span>` : p.type ? `<span>${p.why === "ours" || p.tag === WHY[p.why] ? "" : WHY[p.why] + ", "}${p.type}</span>` : ""}</p>` : ""}<h2 lang="it">${esc(p.it)}</h2><p class="pin">${icon("pin")}${p.name}</p><p class="line">${p.line}</p>${PH[id]?.of ? `<p class="small ref">참고 사진: ${PH[id].of}</p>` : ""}</div></div>
   <div class="qa"><button data-a="listen" data-id="${id}">${icon("sound")}<span>설명 듣기</span></button><button data-a="upload" data-id="${id}">${icon("album")}<span>사진 올리기</span></button><button data-a="stamp" data-id="${id}" aria-pressed="${!!got}">${icon("check")}<span>${got ? "다녀온 곳" : "다녀왔어요"}</span></button></div>
   ${id === "francescana" && !T.demo ? `<div class="acts"><span class="tag">5월 6일 12:30 예약 확정</span></div>` : daysFor(p).length ? `<div class="acts">${addBtn(p)}</div>` : ""}${(l => l.length ? `<h2>담은 가족</h2><ul>${l.map(g => `<li class="row mt"><span class="grow"><h3>${esc(whoText(g.all))}</h3><p class="small mute">${C.fmt(g.date)}${g.all.every(m => when(m) === when(g)) ? ` ${when(g)}` : ""}</p></span>${mateBtn(g)}</li>`).join("")}</ul>` : "")(group(famPlan().filter(m => m.item === id)))}<p class="story">${p.story}</p>
   ${(p.more || []).map(([h, t, ph]) => `<h2>${h}</h2>${ph ? `<div class="inpic">${pic(ph)}</div>` : ""}<p class="story" style="margin-top:0">${t}</p>${ph ? credit(ph) : ""}`).join("")}
