@@ -279,3 +279,9 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 .hb{flex:none;display:grid;justify-items:center;align-content:start;gap:1px;width:44px;min-height:56px;padding-top:8px;color:var(--link);text-align:center}.hb .i{width:27px;height:27px}.hb[aria-pressed=true]{color:var(--red)}.hb b{font-size:14px;line-height:1.3;font-weight:600}
 .set{min-height:44px;margin-bottom:-10px;font-size:15px;font-weight:600;color:var(--link)}
 .at{display:flex;align-items:center;gap:12px;margin:12px 0 2px;color:var(--mute);font-weight:500}.at span{flex:none}.at input{width:150px}
+/* 동선 */
+.near{color:var(--link);margin-top:3px}
+.bun{padding:14px 0}.bun h3 i{display:inline-block;vertical-align:-3px;margin:0 7px;color:var(--mute)}.bun h3 .i{width:16px;height:16px}.bun p{margin-top:4px}
+.rm{display:block;width:100%;margin-top:22px;border-radius:22px;background:var(--soft)}.rm polyline{fill:none;stroke:var(--olive);stroke-width:2;stroke-dasharray:1 6;stroke-linecap:round}.rm circle{fill:var(--btn)}.rm text{fill:var(--onbtn);font-size:14px;font-weight:600;text-anchor:middle}
+.rt{list-style:none;margin:26px 0 0;padding:0}.rt button{display:flex;gap:16px;width:100%;align-items:flex-start;padding:4px 0}.no{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--btn);color:var(--onbtn);font-size:15px;font-weight:600}
+.lg{min-height:44px;margin:4px 0 4px 15px;padding:10px 0 10px 33px;border-left:2px dotted var(--olive)}.lg.far{color:var(--red)}
