@@ -2,7 +2,7 @@
    비공개 Blob 저장소에 state.json(투표와 후보, 찜과 함께 정한 곳, 메모, 사람별 스케줄, 사진 목록), photo/*.jpg(줄인 사진), orig/*(원본 사진과 영상), ticket/*.jpg 를 둔다.
    원본은 커서 함수를 거치지 않는다. 파일 하나에만 쓸 수 있는 짧은 허가를 내주면 휴대폰이 저장소에 바로 올리고 받는다. */
 import { timingSafeEqual, createHash } from "node:crypto";
-import { get, put, del, head, list, issueSignedToken, presignUrl } from "@vercel/blob";
+import { get, put, del, head, list, issueSignedToken, presignUrl, BlobNotFoundError } from "@vercel/blob";
 import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 
 const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -41,9 +41,14 @@ const file = u => {
   if (t && /^[a-z0-9-]{3,40}$/.test(t)) return `ticket/${t}.jpg`;
   return null;
 };
+/* 버전 표시(etag)는 head 로 받는다. 파일이 1KB 를 넘으면 get 은 압축된 응답의 표시를 돌려주어 저장할 때 늘 어긋난다.
+   표시를 먼저 받고 내용을 읽으면, 그 사이에 남이 저장했을 때 덮어쓰지 않고 다시 읽는다. */
 async function read() {
+  const h = await head("state.json").catch(e => { if (e instanceof BlobNotFoundError) return null; throw e; });
+  if (!h) return { cells: {}, etag: null };
   const r = await get("state.json", { access: "private", useCache: false });
-  return r?.statusCode === 200 ? { cells: (await new Response(r.stream).json()).cells, etag: r.blob.etag } : { cells: {}, etag: null };
+  if (r?.statusCode !== 200) throw new Error("state.json 을 읽지 못했습니다"); // 비어 있다고 보고 덮어쓰지 않는다
+  return { cells: (await new Response(r.stream).json()).cells, etag: h.etag };
 }
 
 export async function GET(req) {
