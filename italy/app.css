@@ -264,4 +264,7 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 .full:has(.plate){min-height:min(400px,56dvh)}
 .open div{display:flex;justify-content:space-between;gap:16px;padding:11px 0}.open dt{color:var(--mute)}.open dd{font-weight:600;text-align:right}.open+p{margin-top:8px}
 .ref{margin-top:10px;opacity:.85}
+/* 스티커가 두 개인 카드가 섞인 목록은 모두 조금 길게 맞춘다 */
+:has(>.dc .aw+.aw)>.dc .pc:has(.aw),.dg:has(.aw+.aw) .dc:nth-child(n) .pc:has(.aw){aspect-ratio:3/4.6}
+@media(max-width:359px){:has(>.dc .aw+.aw)>.dc .pc:has(.aw),.dg:has(.aw+.aw) .dc:nth-child(n) .pc:has(.aw){aspect-ratio:3/5.8}}
 @media(max-width:359px){.dc .pc:has(.aw),.dg .dc:nth-child(n) .pc:has(.aw){aspect-ratio:3/5.3}}
