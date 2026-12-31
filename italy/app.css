@@ -257,3 +257,9 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 @keyframes ping{0%{transform:scale(1);opacity:.65}45%,to{transform:scale(1.6);opacity:0}}@keyframes hop{0%,30%,to{transform:none}12%{transform:translateY(-3px)}22%{transform:translateY(1px)}}
 @media(prefers-reduced-motion:reduce){.rb.ping,.rb.ping *,.rb.ping::before,.rb.ping::after{animation:none}}
 .pc1+.pc1{margin-top:8px}.win{color:var(--olive);font-weight:600}.row:disabled{opacity:1;color:inherit;cursor:default}
+/* 미슐랭: 사진 대신 색과 등급 */
+.plate{background:radial-gradient(120% 90% at 15% 0,#ffffff26,#fff0 55%),#77744f}.plate.a3{background-color:#24281b}.plate.a2{background-color:#4a5030}.plate.abib{background-color:#7c2323}.dc .plate::after,.full .plate::after{background:none!important}
+.dc .pc:has(.plate){aspect-ratio:3/3.5}.dg .dc:nth-child(3n+1):has(.plate){grid-column:auto}.dg .dc:nth-child(3n+1) .pc:has(.plate){aspect-ratio:3/3.5}.dg .dc:nth-child(3n+1) .pc:has(.plate) .t{font-size:17px;padding:16px}.dg .dc:nth-child(3n+1) .pc:has(.plate) .t small{font-size:14px}.dg .dc:nth-child(3n+1):has(.plate) .add{right:8px;top:8px}
+.aw{display:flex;gap:3px;font-style:normal;font-size:14px;font-weight:500;color:#f1ebe0;margin-bottom:8px}.aw .i{width:17px;height:17px;fill:currentColor;stroke:none}.aws{display:flex;align-items:center;gap:10px;margin-top:10px}.aws .aw{margin:0}
+.full:has(.plate){min-height:min(400px,56dvh)}
+.open div{display:flex;justify-content:space-between;gap:16px;padding:11px 0}.open dt{color:var(--mute)}.open dd{font-weight:600;text-align:right}.open+p{margin-top:8px}
