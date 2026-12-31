@@ -293,3 +293,16 @@ dialog:has(.tk){height:92%;overflow:hidden}#sheetBody:has(.tk){height:100%;box-s
 /* 아래로 끌어 닫는 손잡이 */
 #sheetBody::before{content:"";position:absolute;z-index:3;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--mute);opacity:.4;pointer-events:none}#sheetBody:has(>.full,>.view)::before{background:#fff;opacity:.75}
 @media(hover:hover) and (pointer:fine){#sheetBody::before{display:none}}
+/* 숙소: 옆으로 넘기는 사진 위에 이름, 그 아래 공용 시설과 예약 객실 */
+.plate.ashop{background-color:#4a5030}.inn{min-height:min(500px,62dvh)}.inn>.x{z-index:2}
+.strip{position:absolute;inset:0;z-index:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.strip::-webkit-scrollbar{display:none}
+.strip>button{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;background:#2f3323}.strip img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s ease}.strip img.ok{opacity:1}
+.strip>button::after{content:"";position:absolute;inset:0;background:linear-gradient(#14170f4d,#14170f00 24%,#14170f1f 50%,#14170fc7)}
+.strip i{position:absolute;z-index:1;top:30px;left:24px;font-style:normal;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.over{position:relative;z-index:1;pointer-events:none}.inn h2{font-size:clamp(34px,10vw,46px);line-height:1.05}.cap{min-height:1.55em;color:var(--linen)}
+.fac{margin-top:18px}.fac div{padding:11px 0}.fac dt{font-weight:600}.fac dd{color:var(--mute);margin-top:2px}
+.innc{width:100%;aspect-ratio:4/3;margin-top:16px;justify-content:flex-end}.innc .pic::after{background:linear-gradient(#14170f00 40%,#14170fb3)}
+#sheetBody .rail{margin:0 -24px;padding-left:24px;padding-right:24px;scroll-padding-left:24px}
+figure{margin:0 -24px 22px}figure img{display:block;width:100%;background:var(--soft)}figcaption{padding:9px 24px 0;font-size:15px;color:var(--mute)}
+#sheetBody .inn h2{margin:6px 0 10px}
+.pc.innc .t{padding:0 20px 20px}.pc.innc .t b{font-size:30px;margin-bottom:6px}.innc+.addr{margin-top:18px}

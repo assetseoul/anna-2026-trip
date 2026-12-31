@@ -12,6 +12,9 @@
              deadline:{date, label}, addr, phone, url, home(돌아오는 항공편), city·from·to·out(숙소: 도시, 묵는 날, 그날 없는 사람),
              flight:{air, cabin, bag, note, seats:[[이름, 좌석 또는 ""]], legs:[{no, from:[공항, 도시, 터미널], to, dep:[날짜, 현지 시각], arr, dur, stop}]}}
              항공편이 아닌 예약의 상태와 숙소 주소는 가족이 앱에서 고칠 수 있고, 고친 값(book/<id>)이 이긴다
+             숙소는 lat, lon(가까운 카드를 찾을 때), gallery:[{title:"공용 시설"|"예약 객실", shots:[[비공개 사진 id, 설명, 너비, 높이]], list:[[이름, 설명]], url}], services:[[묶음 이름, [내용]]],
+             pic, picNote(사진이 없을 때 대신 보일 명소 카드 id와 설명), credit
+   places   [{id, city:"roma", kind, name, it, img(비공개 사진 id), inn(이어진 숙소의 예약 id), off_site(숙소 밖이면 true), open:[일~토 문 여는 시각], ...명소 카드와 같은 항목}]  묵는 곳이 드러나는 카드
    tips     {date(그날 화면에 뜬다), due(그때까지 챙길 일일 때), title, text}  꿀팁
    away     {"날짜 도시": 그날 식사 시간이 겹치는 이유}, climate {도시: [낮, 밤, 비 오는 날]}, cards {명소 카드 id: 가족에게만 보일 내용}
    id는 한 번 정하면 바꾸지 않는다. 메모와 사진이 id에 연결된다. */
