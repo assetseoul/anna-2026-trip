@@ -314,3 +314,4 @@ figure{margin:0 -24px 22px}figure img{display:block;width:100%;background:var(--
 .pc.innc .t{padding:0 20px 20px}.pc.innc .t b{font-size:30px;margin-bottom:6px}.innc+.addr{margin-top:18px}
 .dg.eq .dc:nth-child(n){grid-column:auto}.dg.eq .dc:nth-child(n) .t{font-size:17px;padding:16px}.dg.eq .dc:nth-child(n) .t small{font-size:14px}.dg.eq .dc:nth-child(n) .add{right:8px;top:8px}.dg.eq .dc:nth-child(n) .pc{aspect-ratio:3/4}.dg.eq:has(.aw+.aw) .dc:nth-child(n) .pc{aspect-ratio:3/4.6}/* 음식점 목록은 카드 크기를 모두 같게 */
 @media(max-width:359px){.dg.eq .dc:nth-child(n) .pc{aspect-ratio:3/5.3}.dg.eq:has(.aw+.aw) .dc:nth-child(n) .pc{aspect-ratio:3/5.8}}
+.kv.plain div{gap:20px}.kv.plain dt{flex:none}.kv.plain dd{min-width:0;white-space:pre-line;overflow-wrap:anywhere}
