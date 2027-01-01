@@ -414,6 +414,95 @@ window.PHOTOS = {
   "lic": "CC BY-SA 4.0",
   "lu": "https://creativecommons.org/licenses/by-sa/4.0"
  },
+ "gtazza": {
+  "page": "https://commons.wikimedia.org/wiki/File:La_Casa_del_Caffe_Tazza_D%60oro_%E9%87%91%E6%9D%AF%E5%92%96%E5%95%A1%E9%A4%A8_-_panoramio.jpg",
+  "by": "lienyuan lee",
+  "lic": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0"
+ },
+ "gmori": {
+  "page": "https://commons.wikimedia.org/wiki/File:Pralinenteller_-_box_of_chocolates.jpg",
+  "by": "Blechmodelle",
+  "lic": "CC0",
+  "lu": "https://creativecommons.org/publicdomain/zero/1.0",
+  "of": "초콜릿 상자를 찍은"
+ },
+ "ggam": {
+  "page": "https://commons.wikimedia.org/wiki/File:Gammarelli_(Roma).jpg",
+  "by": "Ron Roberson",
+  "lic": "CC BY-SA 2.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/2.0"
+ },
+ "gsmn": {
+  "page": "https://commons.wikimedia.org/wiki/File:Officina_di_Santa_Maria_Novella_-_Green_Room_2017.jpg",
+  "by": "Moon rabbit 365",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "gmadova": {
+  "page": "https://commons.wikimedia.org/wiki/File:Colored_Gloves.jpg",
+  "by": "Fjmustak",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "of": "다른 가게의 가죽 장갑을 찍은"
+ },
+ "gcuoio": {
+  "page": "https://commons.wikimedia.org/wiki/File:Scuola_del_cuoio_Firenze.jpg",
+  "by": "Manuelarosi",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "ggian": {
+  "page": "https://commons.wikimedia.org/wiki/File:Marbled_papers_and_book_covers.jpg",
+  "by": "Gabriela Ruellan",
+  "lic": "CC BY 3.0",
+  "lu": "https://creativecommons.org/licenses/by/3.0",
+  "of": "손으로 만든 마블링 종이를 찍은"
+ },
+ "gmattei": {
+  "page": "https://commons.wikimedia.org/wiki/File:Mattei_shop_window.jpg",
+  "by": "Massimilianogalardi",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0",
+  "of": "프라토 본점을 찍은"
+ },
+ "gbals": {
+  "page": "https://commons.wikimedia.org/wiki/File:La_bottiglietta_di_Giugiaro_con_l'etichetta_ufficiale_del_Consorzio_Tutela.jpg",
+  "by": "Eleonora Vittoria Rosi",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "galessi": {
+  "page": "https://commons.wikimedia.org/wiki/File:Alessi-Caffetiera_espresso_9090-Design_Richard_Sapper_1979.jpg",
+  "by": "Oldski",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "gmart": {
+  "page": "https://commons.wikimedia.org/wiki/File:Pastiglie_Leone.JPG",
+  "by": "Gryffindor",
+  "lic": "CC BY-SA 3.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0"
+ },
+ "gamaro": {
+  "page": "https://commons.wikimedia.org/wiki/File:Bouteilles_d'Amarone_della_Valpolicella.jpg",
+  "by": "Marianne Casamance",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "gmurano": {
+  "page": "https://commons.wikimedia.org/wiki/File:Murano_Glas_DSCF0362.JPG",
+  "by": "Martina Nolte",
+  "lic": "CC BY-SA 3.0 DE",
+  "lu": "https://creativecommons.org/licenses/by-sa/3.0/de"
+ },
+ "gmask": {
+  "page": "https://commons.wikimedia.org/wiki/File:Shop_window_full_of_Venetian_carnival_masks_(IMG_5898).jpg",
+  "by": "Tomasz Chralowicz",
+  "lic": "CC BY-SA 4.0",
+  "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+  "of": "베네치아의 다른 가면 가게를 찍은"
+ },
  "portici": {
   "page": "https://commons.wikimedia.org/wiki/File:Portico_del_Pavaglione_-_Via_dell%27Archiginnasio_(4).JPG",
   "by": "Fabio Marseglia",
