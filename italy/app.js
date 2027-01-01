@@ -1145,13 +1145,39 @@ const typing = () => $("sheet").open || /INPUT|TEXTAREA|SELECT/.test(document.ac
 const parts = () => { const [v, a] = decodeURIComponent(location.hash.slice(1)).split("/"); return [v === "do" ? "spots" : Object.hasOwn(V, v) ? v : "home", a]; };
 const tab = () => parts()[0];
 const TABS = [["home", "home", "오늘"], ["days", "cal", "일정"], ["spots", "sight", "명소"], ["album", "album", "앨범"], ["more", "more", "더보기"]];
+/* 같은 화면을 다시 그릴 때는 달라진 곳만 고친다. 통째로 바꾸면 옆으로 넘긴 자리를 잃고 사진이 다시 나타나며 깜빡인다 */
+const keyOf = n => n.dataset?.id || n.firstElementChild?.dataset?.id || "";
+const alike = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.nodeType !== 1 || keyOf(a) === keyOf(b));
+const samePic = (a, b) => ["data-t", "data-l", "src"].some(k => a.getAttribute(k) && a.getAttribute(k) === b.getAttribute(k)); // 받기 전에는 번호로, 받은 뒤에는 주소로 적힌다
+function patch(a, b) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeName === "IMG" ? !samePic(a, b) : /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(a.nodeName)) return a.replaceWith(b);
+  if (a.nodeName === "IMG") return; // 이미 받은 사진은 그대로 둔다
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  patchAll(a, b);
+}
+function patchAll(a, b) {
+  let at = a.firstChild; const rest = [...b.childNodes];
+  rest.forEach((n, i) => {
+    while (at && !alike(at, n) && !rest.slice(i).some(m => alike(at, m))) { const gone = at; at = at.nextSibling; gone.remove(); }
+    let hit = at; while (hit && !alike(hit, n)) hit = hit.nextSibling;
+    if (!hit) return a.insertBefore(n, at);
+    if (hit === at) at = at.nextSibling; else a.insertBefore(hit, at);
+    patch(hit, n);
+  });
+  while (at) { const gone = at; at = at.nextSibling; gone.remove(); }
+}
+let drawn = null;
 function render() {
   const [v, a] = parts(), f = document.activeElement?.dataset, sel = f?.a && $("app").contains(document.activeElement) ? `[data-a="${f.a}"]${f.id ? `[data-id="${CSS.escape(f.id)}"]` : ""}${f.c ? `[data-c="${CSS.escape(f.c)}"]` : ""}` : "";
-  $("app").innerHTML = T.locked && LOCK[v] ? top(LOCK[v]) + `<div class="wrap">${lockHtml()}</div>` : V[v](a); tidy($("app")); document.body.className = "v-" + v;
+  const html = T.locked && LOCK[v] ? top(LOCK[v]) + `<div class="wrap">${lockHtml()}</div>` : V[v](a), view = location.hash || "#home", same = drawn === view; drawn = view;
+  if (same) { const t = document.createElement("template"); t.innerHTML = html; tidy(t.content); patchAll($("app"), t.content); } else { $("app").innerHTML = html; tidy($("app")); }
+  document.body.className = "v-" + v;
   const cur = TABS.some(t => t[0] === v) ? v : ["slot", "route", "stay", "back"].includes(v) ? "days" : "more";
   $("tabs").innerHTML = TABS.map(t => `<button data-a="go" data-to="${t[0]}"${t[0] === cur ? ' aria-current="page"' : ""}>${icon(t[1])}${t[2]}</button>`).join("");
   lazy(); spy();
-  $("app").querySelectorAll(".seg [aria-pressed=true]").forEach(b => { const s = b.parentElement, x = b.getBoundingClientRect(), y = s.getBoundingClientRect(); s.scrollLeft += x.left + x.width / 2 - y.left - y.width / 2; }); // 고른 도시가 화면 밖에 숨지 않게
+  if (!same) $("app").querySelectorAll(".seg [aria-pressed=true]").forEach(b => { const s = b.parentElement, x = b.getBoundingClientRect(), y = s.getBoundingClientRect(); s.scrollLeft += x.left + x.width / 2 - y.left - y.width / 2; }); // 고른 도시가 화면 밖에 숨지 않게
   if (sel) $("app").querySelector(sel)?.focus({ preventScroll: true });
 }
 function bar() { const m = [!navigator.onLine && "오프라인이에요. 저장된 내용을 보여주고 있어요.", T.demo && "예시 화면이에요. 실제 계획이 아니에요."].filter(Boolean); $("bar").textContent = m.join(" "); $("bar").hidden = !m.length; }
